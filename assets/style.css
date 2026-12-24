@@ -488,3 +488,6 @@ p.ds{font-size:12px;color:var(--ink-soft);line-height:1.4;}
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
 }
 @media (min-width:640px){ body{background-size:auto;} }
+.answer-review{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--paper);padding:14px;border:2px solid var(--brand);border-radius:var(--r);margin:16px 0;color:var(--ink-soft);scroll-margin-bottom:16px}
+.answer-review strong{display:block;font-size:1.25rem;color:var(--ink);overflow-wrap:anywhere}
+.answer-review .btn{min-height:48px;flex:1 0 auto}

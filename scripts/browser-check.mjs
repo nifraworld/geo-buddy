@@ -3,7 +3,8 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 
-const ROOT = new URL("..", import.meta.url).pathname.replace(/^\//, "").replace(/\//g, "\\");
+import { fileURLToPath } from "node:url";
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const PORT = 4173;
 const CDP = 9333;
@@ -20,10 +21,13 @@ async function cdpJson(method, endpoint, body) {
 }
 
 function onWs(ws, msg, cb) {
-  ws.addEventListener("message", (ev) => {
+  const listener = (ev) => {
     const m = JSON.parse(ev.data);
-    if (m.id === msg.id) cb(m);
-  });
+    if (m.id !== msg.id) return;
+    ws.removeEventListener("message", listener);
+    cb(m);
+  };
+  ws.addEventListener("message", listener);
 }
 function wsEval(ws, id, expr) {
   return new Promise((res) => {

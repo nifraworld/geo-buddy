@@ -100,7 +100,8 @@ const L = {
     homeDailyDone: "Come back tomorrow to keep your {n}-day streak",
     theme: "Appearance", themeSub: "Light, dark, or follow the phone", theme_auto: "Auto", theme_light: "Light", theme_dark: "Dark",
     licenceSubLocked: "Quizzes need an activated key. Explore and the maps are always free.",
-    shareProgress: "Share progress with your school", shareProgressSub: "Sends each child's level, stars and weak spots to the key holder's class dashboard",
+    shareProgress: "Share progress with your school", shareProgressSub: "Optional. Sends all profiles’ names, scores, weak spots and last practice date with your email and device ID to Geo Buddy for the licence holder’s class dashboard. Switching off stops future uploads.",
+    continueQuiz: "Got it", answerIs: "Correct answer",
     classProgress: "Class progress", classEmpty: "No pupil has played on this key yet.", classCount: "{n} pupils", loading: "Loading…",
     reportMistake: "Report a mistake", reportPlaceholder: "What is wrong? (name, spelling, fact, map…)", reportEmail: "Your email (optional)", send: "Send", reportThanks: "Thank you — we will check it",
     teacher: "Teacher", teacherCode: "Teacher code", teacherCodeSub: "Optional — given with school and coaching plans.", save: "Save", saved: "Saved",
@@ -136,7 +137,7 @@ const L = {
     noResults: "Nothing found", subRegion: "Sub-region", neighbors: "Neighbours",
     capital: "Capital", flag: "Flag",
     qtypes: {
-      "bd-hq": "Division from HQ", "bd-fact": "Division from fact", "bd-find": "Find division on map",
+      "bd-hq": "Two district clues", "bd-fact": "Division from fact", "bd-find": "Find division on map",
       "d-div": "Division → District", "div-d": "District → Division", "d-find": "Find district on map",
       "wf": "Flag → Country", "wc": "Country → Flag", "wh": "Country → Capital", "hc": "Capital → Country",
       "world-find": "Find country on map", "wn": "Neighbours", "wb": "Which is bigger?", "wt": "Type the country",
@@ -144,7 +145,7 @@ const L = {
       "lm-c": "Landmark → Country", "lm-name": "Name the landmark", "lm-find": "Where is this photo?", "lm-div": "Landmark → Division",
     },
     qprompts: {
-      "bd-hq": "Which division has the headquarters in {X}?",
+      "bd-hq": "Which division includes both {X}?",
       "bd-fact": "Which division is this?",
       "d-div": "Which district is in {X}?",
       "div-d": "Which division is {X} in?",
@@ -155,7 +156,7 @@ const L = {
       "wn": "Which country shares a border with {X}?",
       "wb": "Which country is bigger?",
       "wt": "Type the name of this country",
-      "bd-type": "Type the division whose headquarters is {X}",
+      "bd-type": "Which division includes {X}? Type its name.",
       "wsh": "Which country has this shape?",
       "wr": "Which continent is {X} in?",
       "lm-c": "Which country is this landmark in?",
@@ -240,7 +241,8 @@ const L = {
     homeDailyDone: "{n} দিনের ধারা ধরে রাখতে কাল আবার এসো",
     theme: "চেহারা", themeSub: "হালকা, গাঢ়, বা ফোনের মতো", theme_auto: "স্বয়ং", theme_light: "হালকা", theme_dark: "গাঢ়",
     licenceSubLocked: "কুইজের জন্য চালু করা কী দরকার। ঘুরে দেখা ও মানচিত্র সবসময় বিনামূল্যে।",
-    shareProgress: "স্কুলের সাথে অগ্রগতি শেয়ার", shareProgressSub: "প্রতিটি শিশুর স্তর, তারা ও দুর্বল জায়গা কী-ধারকের ক্লাস ড্যাশবোর্ডে পাঠায়",
+    shareProgress: "স্কুলের সাথে অগ্রগতি শেয়ার", shareProgressSub: "ঐচ্ছিক। লাইসেন্সধারীর ক্লাস ড্যাশবোর্ডের জন্য সব শিশুর নাম, স্কোর, দুর্বল বিষয় ও শেষ অনুশীলনের তারিখ আপনার ইমেইল ও ডিভাইস আইডিসহ জিও বাডিতে পাঠানো হয়। বন্ধ করলে নতুন তথ্য পাঠানো হবে না।",
+    continueQuiz: "বুঝেছি", answerIs: "সঠিক উত্তর",
     classProgress: "ক্লাসের অগ্রগতি", classEmpty: "এই কী-তে এখনো কোনো শিক্ষার্থী খেলেনি।", classCount: "{n} জন শিক্ষার্থী", loading: "লোড হচ্ছে…",
     reportMistake: "ভুল জানাও", reportPlaceholder: "কী ভুল আছে? (নাম, বানান, তথ্য, মানচিত্র…)", reportEmail: "আপনার ইমেইল (ঐচ্ছিক)", send: "পাঠাও", reportThanks: "ধন্যবাদ — আমরা দেখব",
     teacher: "শিক্ষক", teacherCode: "শিক্ষক কোড", teacherCodeSub: "ঐচ্ছিক — স্কুল ও কোচিং প্ল্যানের সাথে দেওয়া হয়।", save: "সংরক্ষণ", saved: "সংরক্ষিত",
@@ -276,14 +278,14 @@ const L = {
     noResults: "কিছু পাওয়া যায়নি", subRegion: "উপ-অঞ্চল", neighbors: "প্রতিবেশী",
     capital: "রাজধানী", flag: "পতাকা",
     qtypes: {
-      "bd-hq": "সদর দপ্তর থেকে বিভাগ", "bd-fact": "তথ্য থেকে বিভাগ", "bd-find": "মানচিত্রে বিভাগ খুঁজো",
+      "bd-hq": "দুই জেলা থেকে বিভাগ", "bd-fact": "তথ্য থেকে বিভাগ", "bd-find": "মানচিত্রে বিভাগ খুঁজো",
       "d-div": "বিভাগ → জেলা", "div-d": "জেলা → বিভাগ", "d-find": "মানচিত্রে জেলা খুঁজো",
       "wf": "পতাকা → দেশ", "wc": "দেশ → পতাকা", "wh": "দেশ → রাজধানী", "hc": "রাজধানী → দেশ",
       "world-find": "মানচিত্রে দেশ খুঁজো", "wn": "প্রতিবেশী", "wb": "কোনটি বড়?", "wt": "দেশের নাম লেখো", "wsh": "আকার দেখে বলো", "wr": "কোন মহাদেশে?", "lm-c": "দর্শনীয় স্থান → দেশ", "lm-name": "জায়গার নাম বলো", "lm-find": "ছবিটি কোথায়?", "lm-div": "দর্শনীয় স্থান → বিভাগ",
       "bd-type": "বিভাগের নাম লেখো",
     },
     qprompts: {
-      "bd-hq": "কোন বিভাগের সদর দপ্তর {X}?",
+      "bd-hq": "{X} কোন বিভাগের জেলা?",
       "bd-fact": "কোন বিভাগের কথা বলা হয়েছে?",
       "d-div": "কোন জেলা {X}-এ আছে?",
       "div-d": "{X} কোন বিভাগে?",
@@ -300,7 +302,7 @@ const L = {
       "lm-name": "এই জায়গার নাম কী?",
       "lm-find": "এই ছবিটি কোথায়? মানচিত্রে স্পর্শ করো",
       "lm-div": "এই দর্শনীয় স্থানটি কোন বিভাগে?",
-      "bd-type": "যে বিভাগের সদর দপ্তর {X}, তার নাম লেখো",
+      "bd-type": "{X} কোন বিভাগের জেলা? বিভাগের নাম লেখো।",
     },
     typeHere: "উত্তর লেখো…", check: "যাচাই", showMe: "দেখাও",
     learn: "শেখা", learnSub: "আগে কার্ড উল্টে দেখো, তারপর কুইজ", learnPick: "কী শিখতে চাও?",
@@ -487,6 +489,7 @@ async function activateLicence(email, key) {
   } catch { return { ok: false, error: "network" }; }
   if (r.ok) {
     const l = licence();
+    if (l.email !== e || l.key !== k) D.settings.shareProgress = false;
     l.email = e; l.key = k;
     l.packages = r.packages || [];
     l.plan = r.plan || "Home";
@@ -556,7 +559,7 @@ function childSummary(p) {
 }
 async function pushProgress(force) {
   const l = licence();
-  if (!l.key || !l.email || D.settings.shareProgress === false || !navigator.onLine) return;
+  if (!l.key || !l.email || l.status !== "full" || D.settings.shareProgress !== true || !navigator.onLine) return;
   const now = Date.now();
   if (!force && now - (D.settings.progressSentAt || 0) < 10 * 60 * 1000) return;
   D.settings.progressSentAt = now; save();
@@ -566,6 +569,7 @@ async function pushProgress(force) {
   } catch {}
 }
 function clearLicence() {
+  D.settings.shareProgress = false;
   D.settings.licence = { email: "", key: "", status: "free", plan: "Home", packages: [], deviceLimit: 0, deviceCount: 0, checkedAt: Date.now() };
   save();
 }
@@ -951,7 +955,7 @@ function fillTopbar(homeable) {
       <span><h1>Geo Buddy</h1><small>${t("brandSub")}</small></span>
     </a>
     ${homeable ? child : ""}
-    ${lock ? "" : `<button class="tb-btn" data-tb="lang">${t("langSwitch")}</button>`}
+    ${lock || (S && !S.over) ? "" : `<button class="tb-btn" data-tb="lang">${t("langSwitch")}</button>`}
   </header>`;
 }
 
@@ -1794,7 +1798,7 @@ function distQuestions(ty) {
   return DISTS.map((d) => {
     const div = divIdx[d.div];
     if (ty === "d-div") {
-      return { type: "d-div", kind: "text", answerId: d.id, prompt: tvar("qprompts.d-div", { X: name(div) }), choices: fillChoices(DISTS, d, (x) => dname(x), { regionBias: true, regionKey: "div" }) };
+      return { type: "d-div", kind: "text", answerId: d.id, prompt: tvar("qprompts.d-div", { X: name(div) }), choices: fillChoices(DISTS.filter(x => x.div !== d.div), d, dname) };
     }
     if (ty === "div-d") {
       return { type: "div-d", kind: "text", answerId: div.id, itemId: d.id, prompt: tvar("qprompts.div-d", { X: dname(d) }), choices: fillChoices(DIVS, div, (x) => name(x)) };
@@ -1807,9 +1811,14 @@ function distQuestions(ty) {
 }
 function divQuestions(ty) {
   return DIVS.map((d) => {
-    if (ty === "bd-hq") {
-      const choices = fillChoices(DIVS, d, (x) => name(x));
-      return { type: "bd-hq", kind: "text", answerId: d.id, prompt: tvar("qprompts.bd-hq", { X: _lang === "bn" ? d.hqBn : d.hq }), choices };
+    // Keep the legacy type ID for saved quizzes. Exclude the namesake district.
+    if (ty === "bd-hq" || ty === "bd-type") {
+      const clues = DISTS.filter(x => x.div === d.id && x.en !== d.en && x.bn !== d.bn);
+      const pair = clues.slice(0, 2).map(dname).join(_lang === "bn" ? " ও " : " and ");
+      const prompt = tvar("qprompts." + ty, { X: ty === "bd-hq" ? pair : dname(clues[2]) });
+      return ty === "bd-hq"
+        ? { type: ty, kind: "text", answerId: d.id, prompt, choices: fillChoices(DIVS, d, name) }
+        : { type: ty, kind: "type", answerId: d.id, prompt, accept: [d.en, d.bn], answerLabel: name(d) };
     }
     if (ty === "bd-fact") {
       const fact = (_lang === "bn" ? d.factBn : d.factEn);
@@ -1818,10 +1827,6 @@ function divQuestions(ty) {
     }
     if (ty === "bd-find") {
       return { type: "bd-find", kind: "map", map: "bd", answerId: d.id, prompt: tvar("findPromptBD", { X: name(d) }) };
-    }
-    if (ty === "bd-type") {
-      return { type: "bd-type", kind: "type", answerId: d.id, prompt: tvar("qprompts.bd-type", { X: _lang === "bn" ? d.hqBn : d.hq }),
-        accept: [d.en, d.bn], answerLabel: name(d) };
     }
     return null;
   }).filter(Boolean);
@@ -1957,7 +1962,7 @@ function fillChoices(pool, answer, labelFn, opts = {}) {
   } else {
     base = shuffle(pool.filter((x) => x.id !== answer.id)).slice(0, N);
   }
-  const choices = shuffle([answer, ...base]).map((x) => ({ id: x.id, label: labelFn(x), flag: !!opts.asFlag })).filter((c) => c.label);
+  const choices = shuffle([answer, ...base]).map((x) => ({ id: x.id, label: labelFn(x), flag: opts.asFlag ? x.flagCode : false })).filter((c) => c.label);
   return choices;
 }
 
@@ -1975,8 +1980,6 @@ function buildDailyQuestions() {
     } else if (ty === "d-div" || ty === "div-d" || ty === "d-find") {
       const q = rpick(distQuestions(ty));
       if (q) {
-        if (ty === "d-div") q.choices = fillChoices(DISTS, distIdx[q.answerId], (x) => dname(x), { regionBias: true, regionKey: "div" });
-        else if (ty === "div-d") q.choices = fillChoices(DIVS, divIdx[q.answerId], (x) => name(x));
         out.push(q);
       }
     } else {
@@ -2002,7 +2005,6 @@ function startSession(conf) {
   S = { conf, idx: 0, correct: 0, wrong: [], right: [], answered: 0, startedAt: Date.now(), over: false, lastPicked: null, lastOK: false, startXP: p0 ? getXP(p0) : 0 };
   stack.push({ name: "session", params: {} });
   render("session");
-  MOUNT.session(conf);
 }
 MOUNT.session = function (conf) {
   function show() {
@@ -2033,7 +2035,7 @@ MOUNT.session = function (conf) {
     if (q.kind === "map") mountMapQuestion(s, q);
     else if (q.kind === "type") mountTypeQuestion(s, q);
     else mountChoiceQuestion(s, q);
-    if (s.conf.clock) startClock(s);
+    if (s.conf.clock && s.clockLeft == null) startClock(s);
   }
   show();
 };
@@ -2200,11 +2202,22 @@ function answerSession(s, q, pick, spot, correctId) {
     bumpAndStars(p, q, ok);
     save();
   }
-  applyFeedback(q, ok, pick, spot);
+  const label = applyFeedback(q, ok, pick, spot);
   xpFloat(s, ok);
   if (ok) sfx("correct"); else sfx("wrong");
-  if (S.conf.clock && ok) { stopClockForNiceMoment(); }
-  setTimeout(() => { if (s.over) return; s.idx++; showNext(s); }, ok ? (q.kind === "type" ? 1200 : 950) : (q.kind === "type" || q.explain ? 2400 : 1800));
+  const advance = () => { if (s.over || S !== s) return; s.idx++; showNext(s); };
+  if (!ok && !s.conf.clock) {
+    const panel = html(`<div class="answer-review"><span role="status">${t("answerIs")}<strong></strong></span>
+      <button class="btn btn-primary" data-continue>${t("continueQuiz")} →</button></div>`);
+    panel.querySelector("strong").textContent = label;
+    const next = panel.querySelector("button");
+    next.addEventListener("click", advance, { once: true });
+    APP.querySelector("#q-root").append(panel);
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: "nearest" });
+    return;
+  }
+  setTimeout(advance, ok ? (q.kind === "type" ? 1200 : 950) : (q.kind === "type" || q.explain ? 2400 : 1800));
 }
 function entTypeOf(q) {
   if (q.lmId) return "l";
@@ -2253,17 +2266,21 @@ function applyFeedback(q, ok, pick, spot) {
     });
     if (q.explain) { const ex = html(`<p class="q-explain">${q.explain}</p>`).firstElementChild; APP.querySelector(".choices")?.after(ex); }
   }
-  const rightLabel = q.kind === "map"
+  const rightLabel = answerText(q);
+  if (ok) {
+    toast("✅ " + t("correct"));
+    speak(rightLabel, _lang);
+  } else if (S.conf.clock) {
+    toast("❌ " + t("wrong") + " → " + rightLabel);
+  }
+  return rightLabel;
+}
+function answerText(q) {
+  return q.kind === "map"
     ? (q.map === "bd-d" ? (distIdx[q.answerId] ? dname(distIdx[q.answerId]) : q.answerId)
        : q.map === "bd" ? name(divIdx[q.answerId]) : cname(ctryIdx[q.answerId]))
     : q.kind === "type" ? q.answerLabel
     : (q.choices.find((c) => c.id === q.answerId) || { label: "" }).label;
-  if (ok) {
-    toast("✅ " + t("correct"));
-    speak(rightLabel, _lang);
-  } else {
-    toast("❌ " + t("wrong") + " → " + rightLabel);
-  }
 }
 function showNext(s) {
   if (s.idx >= s.conf.questions.length) finish();
@@ -2274,6 +2291,7 @@ function startClock(s) {
   s.clockLeft = 60;
   const st = document.createElement("div");
   st.className = "q-timer";
+  st.textContent = "⏱ 60s";
   APP.insertBefore(st, APP.querySelector("#q-root") || APP.firstChild);
   clearInterval(_clockT);
   _clockT = setInterval(() => {
@@ -2282,14 +2300,13 @@ function startClock(s) {
     if (s.clockLeft <= 0) { clearInterval(_clockT); finish(); }
   }, 1000);
 }
-function stopClockForNiceMoment() { if (_clockT) { /* keep running barely */ } }
 function finish() {
   clearInterval(_clockT);
   S.over = true;
   const s = S;
   const p = profile();
-  const total = s.conf.questions.length;
-  const pct = Math.round((s.correct / total) * 100);
+  const total = s.conf.clock ? s.answered : s.conf.questions.length;
+  const pct = total ? Math.round((s.correct / total) * 100) : 0;
   const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
   // record best
   p.best = Math.max(p.best || 0, s.correct);
@@ -2305,10 +2322,10 @@ function finish() {
     }
   }
   const xpNow = getXP(p);
-  const result = { pct, stars, correct: s.correct, total, wrong: s.wrong.slice(0, 8), right: s.right.slice(0, 12), daily: s.conf.daily, best: p.best || 0,
+  const result = { pct, stars, correct: s.correct, total, wrong: s.wrong, replay: s.conf, right: s.right.slice(0, 12), daily: s.conf.daily, best: p.best || 0,
     xpFrom: s.startXP, xpTo: xpNow };
-  const hasMapFind = s.conf.questions.some((q) => q.kind === "map");
-  const hasFlag = s.conf.questions.some((q) => q.kind === "flag");
+  const hasMapFind = s.right.some((q) => q.kind === "map");
+  const hasFlag = s.right.some((q) => q.kind === "flag");
   if (hasFlag && pct === 100) p._flagMaster = true;
   if (hasMapFind && pct === 100) p._mapMaster = true;
   if (pct === 100 && total >= 10) p._best10 = true;
@@ -2328,7 +2345,7 @@ function finish() {
   if (newLv > oldLv) {
     setTimeout(() => { sfx("levelUp"); toast(`⬆️ Level ${newLv}!`); confetti(); }, newBadges.length ? 2800 : 600);
   }
-  if (result.wrong.length === total) speak(t("wrong"), _lang);
+  if (total && result.wrong.length === total) speak(t("wrong"), _lang);
   p.lastPlayed = todayKey();
   if (s.conf.nodeId) { if (!p.journey) p.journey = {}; p.journey[s.conf.nodeId] = Math.max(p.journey[s.conf.nodeId] || 0, pct); result.nodeId = s.conf.nodeId; }
   save();
@@ -2342,7 +2359,7 @@ function itemChip(q) {
   // division colour swatch for BD, 🏛️ for landmarks
   const id = q.itemId || q.answerId;
   if (q.lmId && lmIdx[q.lmId]) return `<span class="chip">🏛️ ${lname(lmIdx[q.lmId])}</span>`;
-  if (q.map === "bd" || q.type === "bd-hq" || q.type === "bd-fact") {
+  if (q.map === "bd" || q.type === "bd-hq" || q.type === "bd-type" || q.type === "bd-fact") {
     const d = divIdx[id]; return d ? `<span class="chip"><span class="sw" style="background:${DIV_PALETTE[d.id]}"></span>${name(d)}</span>` : "";
   }
   if (q.map === "bd-d" || q.type === "d-div" || q.type === "div-d" || q.type === "d-find") {
@@ -2373,20 +2390,8 @@ function screenResults(params) {
     <div class="card" style="text-align:left">
       <h3>${t("wrongList")}</h3>
       <ul class="wrong-list" style="padding-left:0;margin-top:8px;list-style:none">${r.wrong.map((q) => {
-        const correctId = q.itemId || q.answerId;
-        let correctName;
-        if (q.lmId) {
-          const l = lmIdx[q.lmId];
-          correctName = q.type === "lm-name" ? lname(l) : `${lname(l)} → ${q.map === "bd" || q.type === "lm-div" ? name(divIdx[q.answerId]) : cname(ctryIdx[q.answerId])}`;
-        } else if (q.map === "bd-d" || q.type === "d-div" || q.type === "d-find" || q.type === "div-d") {
-          const dd = distIdx[correctId] || distIdx[q.answerId];
-          correctName = dd ? dname(dd) : correctId;
-        } else if (q.type === "bd-fact" || q.type === "bd-hq" || (q.kind === "map" && q.map === "bd")) {
-          correctName = name(divIdx[correctId]);
-        } else {
-          correctName = cname(ctryIdx[correctId]);
-        }
-        const lbl = q.answerLabel || (q.choices ? (q.choices.find((c) => c.id === correctId) || { label: correctName }).label : correctName);
+        const answer = answerText(q);
+        const lbl = q.lmId && q.type !== "lm-name" ? lname(lmIdx[q.lmId]) + " &rarr; " + answer : answer;
         const icon = q.lmId ? "🏛️ " : q.kind === "map" ? "📍 " : q.kind === "flag" ? `🏳️ ` : q.kind === "shape" ? "🧩 " : q.flagCode ? "❤️ " : "💬 ";
         return `<li style="margin:6px 0"><span class="qw">${q.prompt.replace(/^❓\s*/, "").slice(0, 70)}</span><br><span class="qa">✅ ${icon}${lbl}</span></li>`;
       }).join("")}</ul>
@@ -2419,11 +2424,14 @@ MOUNT.results = (params) => {
   // animate the XP bar from where the session started to where it ended
   const bar = APP.querySelector(".xp-bar[data-xp-to]");
   if (bar) requestAnimationFrame(() => setTimeout(() => { bar.firstElementChild.style.width = bar.getAttribute("data-xp-to") + "%"; }, 600));
-  bindAction(APP, "retry-session", () => { go("custom"); });
-  bindAction(APP, "retry-daily", () => { const qs = buildDailyQuestions(); startSession({ title: t("daily"), questions: qs, clock: false, daily: true }); });
+  function retry(conf) {
+    stack.pop(); // replace the result instead of stacking old rounds
+    startSession(conf);
+  }
+  bindAction(APP, "retry-session", () => retry(params.replay));
+  bindAction(APP, "retry-daily", () => retry(params.replay));
   bindAction(APP, "retry-wrong", () => {
-    const qs = S && S.conf.daily ? buildDailyQuestions() : buildQuestionList({ scope: SETUP.scope, types: SETUP.types, count: 0, adaptive: true });
-    startSession({ title: t("tryAgainBtn"), questions: qs, clock: false, daily: false });
+    retry({ title: t("tryAgainBtn"), questions: params.wrong, clock: false, daily: false });
   });
   bindAction(APP, "share-res", async (e, btn) => {
     try { await navigator.share({ title: "Geo Buddy", text: `${params.correct}/${params.total} (${params.pct}%)` }); }
@@ -3183,7 +3191,7 @@ function licCard() {
       ${has ? `
       <div class="setting">
         <span><span class="tt">📊 ${t("shareProgress")}</span><br><span class="ds">${t("shareProgressSub")}</span></span>
-        <button class="switch ${D.settings.shareProgress === false ? "" : "on"}" data-action="p-share"></button>
+        <button class="switch ${D.settings.shareProgress === true ? "on" : ""}" role="switch" aria-checked="${D.settings.shareProgress === true}" aria-label="${t("shareProgress")}" data-action="p-share"></button>
       </div>
       ${l.isTeacher ? `<button class="btn btn-primary" style="margin:10px 0" data-nav="class">🎓 ${t("classProgress")}</button>` : ""}
       <details class="tc"><summary>🎓 ${t("teacherCode")}</summary>
@@ -3290,7 +3298,7 @@ MOUNT.parent = (params) => {
       toast(err === "network" ? t("licErrNetwork") : (err === "no match" ? t("licErrMatch") : t("licErrFields")));
     }
   });
-  bindAction(APP, "p-share", () => { D.settings.shareProgress = D.settings.shareProgress === false ? true : false; save(); if (D.settings.shareProgress !== false) pushProgress(true); render("parent"); });
+  bindAction(APP, "p-share", () => { D.settings.shareProgress = D.settings.shareProgress !== true; save(); if (D.settings.shareProgress) pushProgress(true); render("parent"); });
   bindAction(APP, "p-lic-tc", async () => {
     const l = licence();
     l.tc = ((APP.querySelector("#lic-tc") || {}).value || "").trim().toUpperCase();

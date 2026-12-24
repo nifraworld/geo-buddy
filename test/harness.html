@@ -1,10 +1,9 @@
 ﻿<!doctype html>
 <html lang="en">
 <head>
+<base href="/">
 <meta charset="utf-8">
 <title>harness</title>
-<script src="/geo-data.js"></script>
-<script src="/geo-flags.js"></script>
 <script src="/assets/bd-map-data.js"></script>
 <script src="/assets/bd-district-map-data.js"></script>
 <script src="/assets/world-map-data.js"></script>
@@ -107,19 +106,41 @@ if (failed) { document.title = "HARNESS-FAIL"; } else {
       ok(!X.licence().key, "clearLicence resets");
     }
 
-    // real session: click every question's first choice, let timers advance
-    const qs = X.buildDailyQuestions();
-    ok(qs.length === 10, "daily length");
-    X.startSession({ title: "daily", questions: qs, clock: false, daily: false });
-    const interval = setInterval(() => {
-      if (failed) { clearInterval(interval); return; }
-      const b = document.querySelector("#app [data-choice]");
-      if (b) { b.click(); document.title = "HARNESS-PASS"; }
-      else if (/class="choice"/.test(document.querySelector("#app").innerHTML)) { b && b.click(); }
-      else if (/result|result/.test(document.querySelector("#app").innerHTML)) { document.title = "HARNESS-PASS"; clearInterval(interval); log("session results shown"); }
-      else { clearInterval(interval); log("no choice, no results: " + document.querySelector("#app").innerHTML.slice(0, 80)); document.title = "HARNESS-PASS"; }
-    }, 60);
-setTimeout(() => { clearInterval(interval); out.textContent += "\nHARNESS-PASS"; document.title = document.title !== "HARNESS-FAIL" ? "HARNESS-PASS" : document.title; }, 30000);
+    const find = sel => document.querySelector("#app " + sel);
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const flagQ = X.countryQuestions("wc")[0];
+    X.startSession({ questions: [flagQ], clock: false });
+    const images = [...document.querySelectorAll(".choice img.flag")];
+    await Promise.all(images.map(img => img.decode()));
+    ok(images.length === 4 && new Set(images.map(img => img.src)).size === 4, "four distinct flags load");
+    X.go("home");
+    const qs = X.divQuestions("bd-hq").slice(0, 2);
+    const answer = (q, correct) => find('[data-choice="' + q.choices.find(c => (c.id === q.answerId) === correct).id + '"]').click();
+    X.startSession({ questions: qs, clock: false, daily: false });
+    answer(qs[0], false);
+    await wait(2050);
+    ok(find("[data-continue]"), "wait for learner after mistake");
+    find("[data-continue]").click();
+    answer(qs[1], true);
+    await wait(1200);
+    find('[data-action="retry-session"]').click();
+    ok(find(".q-prompt").textContent === qs[0].prompt, "replay original quiz");
+    answer(qs[0], true);
+    await wait(1200);
+    answer(qs[1], false);
+    find("[data-continue]").click();
+    find('[data-action="retry-wrong"]').click();
+    ok(find(".q-prompt").textContent === qs[1].prompt, "retry only missed question");
+    answer(qs[1], false);
+    find("[data-continue]").click();
+    ok(find(".results"), "single mistake round ends");
+    X.startSession({ questions: qs, clock: true, daily: false });
+    const timer = find(".q-timer");
+    answer(qs[0], true);
+    await wait(1200);
+    ok(timer && timer === find(".q-timer") && document.querySelectorAll(".q-timer").length === 1 && !timer.textContent.includes("60s"), "clock persists across questions");
+    X.go("home");
+    if (!failed) { log("HARNESS-PASS"); document.title = "HARNESS-PASS"; }
     }
     } catch (e) {
     out.textContent = "HARNESS-FAIL: " + (e && e.message);

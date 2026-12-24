@@ -66,8 +66,8 @@ globalThis.confirm = () => true;
   const src = fs.readFileSync(new URL("../assets/world-map-data.js", import.meta.url), "utf8");
   new Function(src.replace(/\bvar (WORLD_\w+) =/g, "globalThis.$1 ="))();
 }
-const mod = await import("file:///D:/GeoBuddy/geo-data.js");
-const engSrc = await import("file:///D:/GeoBuddy/src/engine.js");
+const mod = await import("../geo-data.js");
+const engSrc = await import("../src/engine.js");
 const T = engSrc.__test;
 const GEO = T.GEO;
 
@@ -76,6 +76,18 @@ const assert = (cond, msg) => {
   if (!cond) { failures++; console.error("FAIL:", msg); }
 };
 
+for (const q of T.distQuestions("d-div")) {
+  const div = GEO.districts.find(d => d.id === q.answerId).div;
+  const valid = q.choices.filter(c => GEO.districts.some(d => d.id === c.id && d.div === div));
+  assert(valid.length === 1 && valid[0].id === q.answerId, "unambiguous district " + q.answerId);
+}
+for (const ty of ["bd-hq", "bd-type"]) for (const q of T.divQuestions(ty)) {
+  assert(!q.prompt.includes(GEO.divisions.find(d => d.id === q.answerId).en), "no answer in clue " + q.answerId);
+}
+const flags = new Map(GEO.countries.map(c => [c.id, c.flagCode]));
+for (const q of T.countryQuestions("wc")) {
+  assert(q.choices.every(c => c.flag && c.flag === flags.get(c.id)), "flag assets " + q.answerId);
+}
 // sanity: known counts
 assert(GEO.countries.length === 194, "194 countries");
 assert(GEO.divisions.length === 8, "8 divisions");

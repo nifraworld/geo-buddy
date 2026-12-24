@@ -1,6 +1,22 @@
 # Geo Buddy — Bangladesh & World Geography for Kids
 
-Repository: `D:\GeoBuddy`  ·  Project: Geo Buddy  ·  Status: v2.0 (mascot + journey) build
+Current release **v2.4**. The release history below records earlier design choices.
+
+## Product direction and release policy
+
+Build the bilingual Bagha adventure for ages 5-14 first, retaining the existing engine, content and offline access. Let the participant's age band open a distinct experience. Plan picture-led play for ages 5-7, guided exploration for 8-10 and deeper map challenges for 11-14. Use an editable local age band without requesting a date of birth. A separate, more formal adult experience comes later. Give Bangladesh greater depth within the world atlas.
+
+Group related work into bounded releases. Run targeted checks during development and the full release checks once ready. Increment the minor version for each published update, rolling 2.9 to 3.0. Use a zero patch in package metadata. Push verified updates to origin/master and check the public build. Keep sale terms unchanged unless explicitly directed.
+
+- **2.4** Quiz reliability and parental control. Untimed corrections wait for the learner. Replay preserves the round, and practice repeats all missed questions only. Fix timer resets, answer labels, district ambiguity and flag assets. Replace identical HQ clues. Require opt-in for future classroom progress uploads and reset consent on licence changes. Test actual quiz outcomes from the current project path.
+- **2.5** Age-based onboarding, distinct child home screens and Bagha's visual identity.
+- **2.6** Integrated atlas and map, Bangladesh discovery, physical geography.
+- **2.7** Passport, collectibles and skill-specific mastery.
+- **2.8** Illustrated adventure chapters and optional home district.
+- **2.9** Map puzzles, Where Is Bagha and shared-phone games.
+- **3.0** Family reporting, worksheets and distribution readiness.
+
+Track privacy notice and deletion controls, phone QA, Bangla voice review, offline media resilience and country classification as open work. Address them as dependencies allow before expanding distribution.
 
 An **offline-first PWA** (HTML/JS/CSS + service worker) that borrows the **structure
 and screens of Spelling Buddy** (`spelling.nifraworld.com`) and the **feature ideas of
