@@ -34,3 +34,21 @@ export function panorama(chapter, mascot) {
     </svg>${mascot(air ? "wow" : "think",96,"bob")}
   </div>`;
 }
+
+// Postcard clues for landmarks whose usual name or fact gives the answer away.
+export const clues = {
+  "great-wall": ["The Great Wall · The longest wall ever built, over 20,000 km across mountains and deserts.", "মহাপ্রাচীর · মানুষের বানানো সবচেয়ে লম্বা দেয়াল, পাহাড় ও মরুভূমি পেরিয়ে ২০,০০০ কিমির বেশি।"],
+  "forbidden-city": ["Forbidden City · A palace of emperors in Beijing, with almost 1,000 buildings.", "নিষিদ্ধ নগরী · বেইজিংয়ে সম্রাটদের প্রাসাদ, প্রায় ১,০০০টি ভবন নিয়ে।"],
+  "terracotta": ["Terracotta Army · 8,000 clay soldiers buried near Xi’an to guard an emperor. Each face is different.", "টেরাকোটা সেনাবাহিনী · শিয়ান শহরের কাছে এক সম্রাটকে পাহারা দিতে মাটির নিচে ৮,০০০ মাটির সৈনিক। প্রতিটির মুখ আলাদা।"],
+  "mount-fuji": ["Mount Fuji · A volcano with a snowy top. You can see it from Tokyo on a clear day.", "ফুজি পর্বত · চূড়ায় তুষার ঢাকা এক আগ্নেয়গিরি। আকাশ পরিষ্কার থাকলে টোকিও থেকেও দেখা যায়।"],
+  "himeji": ["Himeji Castle · A white castle nicknamed the White Heron. Samurai once guarded it.", "হিমেজি দুর্গ · সাদা দুর্গ, ডাকনাম ‘সাদা বক’। একসময় সামুরাইরা পাহারা দিত।"],
+  "hungarian-parliament": ["Parliament in Budapest · A lace-like palace on the Danube with 691 rooms.", "বুদাপেস্টের পার্লামেন্ট · দানিউব নদীর তীরে লেসের মতো কারুকাজের প্রাসাদ, ৬৯১টি কক্ষ।"],
+  "niagara": ["Niagara Falls · Three waterfalls on a border. The biggest, Horseshoe Falls, is mostly on the Ontario side.", "নায়াগ্রা জলপ্রপাত · সীমান্তে তিন জলপ্রপাত। সবচেয়ে বড় হর্সশু ফলসের বেশির ভাগ অন্টারিওর দিকে।"],
+  "banff": ["Banff National Park · Turquoise lakes and snowy Rocky Mountain peaks in Alberta.", "ব্যানফ জাতীয় উদ্যান · আলবার্টায় ফিরোজা হ্রদ ও রকি পর্বতের তুষার-চূড়া।"],
+  "iguazu": ["Iguazú Falls · About 275 waterfalls side by side on a border. Most are in the land of tango.", "ইগুয়াসু জলপ্রপাত · সীমান্তে পাশাপাশি প্রায় ২৭৫টি জলপ্রপাত। বেশির ভাগই ট্যাঙ্গো নাচের দেশে।"],
+  "milford": ["Milford Sound · A fjord with waterfalls, seals and dolphins, in the land of the kiwi bird.", "মিলফোর্ড সাউন্ড · ঝরনা, সিল ও ডলফিনের ফিয়র্ড, কিউই পাখির দেশে।"],
+  "india-gate": ["A 42-metre arch in Delhi · It remembers soldiers who died in the First World War.", "দিল্লির ৪২ মিটার তোরণ · প্রথম বিশ্বযুদ্ধে নিহত সৈনিকদের স্মৃতিতে বানানো।"],
+  "panama-canal": ["A famous canal · Ships use it to cross Central America between two oceans.", "এক বিখ্যাত খাল · জাহাজ এই পথে মধ্য আমেরিকা পেরিয়ে এক মহাসাগর থেকে আরেকটিতে যায়।"],
+  "lalbagh": ["Lalbagh Fort · A Mughal fort near the Buriganga river that was never finished.", "লালবাগ কেল্লা · বুড়িগঙ্গা নদীর কাছে মুঘল দুর্গ, কখনও শেষ হয়নি।"],
+  "ahsan-manzil": ["Ahsan Manzil · The Pink Palace on the Buriganga river, once home to the Nawabs.", "আহসান মঞ্জিল · বুড়িগঙ্গার তীরে গোলাপি প্রাসাদ, একসময় নবাবদের বাড়ি।"],
+};

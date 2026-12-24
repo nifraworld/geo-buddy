@@ -214,6 +214,50 @@ if (failed) { document.title = "HARNESS-FAIL"; } else {
       ok(!X.licence().key, "clearLicence resets");
     }
 
+    // v2.9: privacy notice, server deletion, one-division map
+    {
+      X.go("privacy");
+      ok(app.querySelectorAll(".privacy h3").length === 7, "privacy notice");
+      const realFetch = window.fetch, realConfirm = window.confirm;
+      const calls = [];
+      let release, reply = { ok: true, deleted: 2 }, status = 200;
+      window.confirm = () => true;
+      window.fetch = (url, o) => {
+        if (url !== "/api/progress") return realFetch(url, o);
+        const body = JSON.parse(o.body);
+        calls.push(body);
+        if (body.action !== "delete") return new Promise(r => { release = () => r(new Response("{}")); });
+        return Promise.resolve(new Response(JSON.stringify(reply), { status }));
+      };
+      Object.assign(X.licence(), { email: "a@example.com", key: "GB-TEST-TEST", status: "full" });
+      X.D.settings.shareProgress = true;
+      X.pushProgress(true);
+      X.render("parent");
+      app.querySelector('[data-action="p-unshare"]').click();
+      await new Promise(r => setTimeout(r, 50));
+      ok(calls.length === 1 && X.D.settings.shareProgress === false, "delete waits for an upload in flight");
+      release();
+      await new Promise(r => setTimeout(r, 50));
+      ok(calls.length === 2 && calls[1].action === "delete" && calls[1].device === X.deviceId() && calls[1].key === "GB-TEST-TEST", "delete request");
+      ok(X.D.settings.progressSentAt === 0 && Object.keys(X.D.profiles).length > 0, "local progress stays");
+      status = 401; reply = { ok: false };
+      ok(await X.deleteSharedProgress() === false, "refused delete is reported");
+      status = 200; reply = { ok: true };
+      ok(await X.deleteSharedProgress() === false, "no false success");
+      window.fetch = realFetch; window.confirm = realConfirm;
+      X.clearLicence();
+      const young = X.missionQuestions({ ageBand: "5-7", homeDistrict: "sylhet" }, { kind: "dist", key: "sylhet" });
+      X.startSession({ questions: young.slice(0, 1) });
+      const cv = app.querySelector("canvas"), md = X.makeMapModel("bd-d");
+      ok(cv._view.k > 1.5, "one division fills the map"); cv.setPointerCapture = () => {};
+      const tap = id => {
+        const b = md.byId[id].main, r = cv.getBoundingClientRect(), v = cv._view;
+        const x = r.left + (((b[0] + b[2]) / 2) * v.k + v.tx) * r.width / md.W, y = r.top + (((b[1] + b[3]) / 2) * v.k + v.ty) * r.height / md.H;
+        for (const type of ["pointerdown", "pointerup"]) cv.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, pointerId: 1, bubbles: true, isPrimary: true }));
+      };
+      tap("kishoreganj");
+      ok(!cv._quizOpts, "neighbouring divisions are not tappable"); await new Promise(r => setTimeout(r, 400)); /* not a double tap */ tap(young[0].answerId); ok(cv._quizOpts?.ok === true, "tapping the right district counts");
+    }
     const find = sel => document.querySelector("#app " + sel);
     const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     const flagQ = X.countryQuestions("wc")[0];

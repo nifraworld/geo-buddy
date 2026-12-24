@@ -7,17 +7,23 @@
            online for an activated key. No auth: it is additive telemetry
            about the buyer's own key, and the parent can switch it off.
 
+   POST { action:"delete", email, key, device }
+        -> { ok, deleted }. Removes only this device's rows, because a school
+           key is shared by many phones. Needs the activation key; a revoked
+           key still works so a parent can always delete.
+
    GET  ?email=..&key=REVIEW_KEY     (admin page)
         ?email=..&tc=TEACHERCODE     (teacher's device)
         -> every child's latest progress for that key. */
-import { json, preflight, teacherCodeFor, tidy } from "../_lib.js";
+import { json, preflight, teacherCodeFor, tidy, packageForKey } from "../_lib.js";
 
 export const onRequestOptions = () => preflight();
 
 export async function onRequestPost({ request, env }) {
-  if (!env.DB) return json({ ok: true, pending: true });
   let b;
   try { b = await request.json(); } catch { return json({ ok: false, error: "bad json" }, 400); }
+  if (b && b.action === "delete") return deleteProgress(b, env);
+  if (!env.DB) return json({ ok: true, pending: true });
   const email = String(b.email || "").trim().toLowerCase();
   const device = String(b.device || "").slice(0, 40);
   if (!email || email.indexOf("@") < 0 || !device) return json({ ok: false, error: "email/device required" }, 400);
@@ -46,6 +52,18 @@ export async function onRequestPost({ request, env }) {
     }
   } catch (e) { return json({ ok: false, error: "write failed (run schema-1.9.sql?)" }, 500); }
   return json({ ok: true });
+}
+
+async function deleteProgress(b, env) {
+  const email = String(b.email || "").trim().toLowerCase();
+  const device = String(b.device || "").slice(0, 40);
+  if (!email || !device) return json({ ok: false, error: "email/device required" }, 400);
+  if (!env.DB || !env.LICENCE_SECRET) return json({ ok: false, error: "server not configured" }, 503);
+  if (!(await packageForKey(email, b.key, env.LICENCE_SECRET))) return json({ ok: false, error: "unauthorized" }, 401);
+  try {
+    const r = await env.DB.prepare("DELETE FROM progress WHERE email = ? AND device = ?").bind(email, device).run();
+    return json({ ok: true, deleted: (r.meta && r.meta.changes) || 0 });
+  } catch (e) { return json({ ok: false, error: "delete failed" }, 500); }
 }
 
 export async function onRequestGet({ request, env }) {

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geo Buddy — Privacy notice</title>
+<link rel="stylesheet" href="/assets/style.css">
+<style>main{max-width:680px;margin:0 auto;padding:20px 16px 48px}</style>
+</head>
+<body>
+<main>
+  <p><a href="/">← Geo Buddy</a></p>
+  <noscript>This page needs JavaScript. For privacy questions, write to hello@nifraworld.com.</noscript>
+</main>
+<script type="module">
+  import { privacy, privacyHTML } from "/src/privacy.js";
+  for (const lang of ["bn", "en"]) {
+    const s = document.createElement("section");
+    s.lang = lang;
+    s.className = "card privacy";
+    s.innerHTML = `<h2>${privacy[lang].title}</h2>${privacyHTML(lang)}`;
+    document.querySelector("main").append(s);
+  }
+</script>
+</body>
+</html>

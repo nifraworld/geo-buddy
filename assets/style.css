@@ -663,3 +663,4 @@ p.ds{font-size:12px;color:var(--ink-soft);line-height:1.4;}
 .answer-review{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--paper);padding:14px;border:2px solid var(--brand);border-radius:var(--r);margin:16px 0;color:var(--ink-soft);scroll-margin-bottom:16px}
 .answer-review strong{display:block;font-size:1.25rem;color:var(--ink);overflow-wrap:anywhere}
 .answer-review .btn{min-height:48px;flex:1 0 auto}
+.privacy{margin-top:12px}.privacy p{font-size:15px;line-height:1.65;margin:6px 0 0}.privacy h3{margin-top:18px}

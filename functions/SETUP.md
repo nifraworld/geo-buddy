@@ -94,7 +94,7 @@ classroom features on — it does not change entitlements by itself.
 | `POST /api/activate` | app | validate email + key, register device, return packages/plan |
 | `GET /api/licence` | app (launch) | this device's status, plan, packages, teacher flag |
 | `GET/POST /api/keys` | admin page | list customers; make / check / update / revoke / delete |
-| `POST/GET /api/progress` | app / teacher / admin | per-pupil progress for class dashboards |
+| `POST/GET /api/progress` | app / teacher / admin | per-pupil progress for class dashboards; `action: "delete"` removes one device's rows |
 | `POST /api/submit` | app | "Report a mistake" |
 | `GET/POST /api/review` | admin page | list / accept / reject submissions |
 

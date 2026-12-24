@@ -307,6 +307,27 @@ for (const ageBand of ["5-7","8-10","11-14"]) {
 assert(jn.length === 1 + 8 + 5 + 2 && jn[0].id === "div:" && jn[jn.length - 1].id === "lm:world" && jn.every((n) => n.label && !looksRaw(n.label)), "journey: divisions + 8 district decks + 5 regions + 2 landmark stops, human labels");
 assert(T.nodeStars({}, "div:") === 0 && T.nodeStars({ journey: { "div:": 49 } }, "div:") === 0, "journey: <50% no star");
 assert(T.nodeStars({ journey: { "div:": 50 } }, "div:") === 1 && T.nodeStars({ journey: { "div:": 70 } }, "div:") === 2 && T.nodeStars({ journey: { "div:": 90 } }, "div:") === 3, "journey: 50/70/90 -> 1/2/3 stars");
+// v2.9: postcard clues never contain the answer, in either language
+for (const lang of ["en", "bn"]) {
+  T.setLang(lang);
+  for (const key of ["bd", "world"]) for (let i = 0; i < 40; i++) {
+    for (const q of T.missionQuestions({ ageBand: "11-14" }, { kind: "lm", key })) {
+      const place = key === "bd" ? GEO.divisions.find((d) => d.id === q.answerId) : GEO.countries.find((c) => c.id === q.answerId);
+      const word = lang === "bn" ? place.bn : place.en.toLowerCase().slice(0, Math.max(4, place.en.length - 2));
+      assert(!q.prompt.toLowerCase().includes(word), "clue gives away " + q.lmId + " " + lang);
+    }
+  }
+}
+for (const [w, of] of [["ঢাকা", "ঢাকার"], ["সিলেট", "সিলেটের"], ["রাজশাহী", "রাজশাহীর"], ["ব্রুনাই", "ব্রুনাইয়ের"], ["পালাউ", "পালাউয়ের"], ["মেক্সিকো", "মেক্সিকোর"], ["নওগাঁ", "নওগাঁর"]]) assert(T.bnOf(w) === of, "genitive " + w);
+assert(T.journeyNodes().every((n) => !n.label.includes("-এর")), "no hyphenated genitive in stop names");
+assert(GEO.countries.every((c) => !T.bnOf(c.bn).includes("-")|| c.bn.includes("-")), "every country name takes a genitive");
+T.setLang("en");
+for (const d of GEO.divisions) {
+  // three random questions may hold no map one, so gather several rounds
+  const qs = Array.from({ length: 20 }, () => T.missionQuestions({ ageBand: "5-7" }, { kind: "dist", key: d.id })).flat();
+  assert(qs.some((q) => q.map) && qs.every((q) => !q.map || (q.within === d.id && GEO.districts.find((z) => z.id === q.answerId).div === d.id)), "young learners search inside " + d.id);
+}
+assert(T.missionQuestions({ ageBand: "8-10" }, { kind: "dist", key: "sylhet" }).every((q) => !q.within), "older learners use the whole map");
 const xpP = { stats: { correct: 3 }, bonusXP: 5 };
 assert(T.getXP(xpP) === 35, "combo bonus XP counts toward level");
 

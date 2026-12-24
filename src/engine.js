@@ -1,7 +1,8 @@
 // Geo Buddy — the whole app: screens, state, quiz modes, map explorer, parent zone.
 // Loaded as an ES module after geo-data.js / geo-flags.js / *-map-data.js globals.
 
-import { panorama } from "./journey.js";
+import { panorama, clues } from "./journey.js";
+import { privacy, privacyHTML } from "./privacy.js";
 import { catalogue, matches, layers, atlasParams, atlasKind } from "./atlas.js";
 import { bands, ageLabel, agePicker, expedition, scene } from "./adventure.js";
 import { GEO } from "../geo-data.js";
@@ -104,6 +105,9 @@ const L = {
     theme: "Appearance", themeSub: "Light, dark, or follow the phone", theme_auto: "Auto", theme_light: "Light", theme_dark: "Dark",
     licenceSubLocked: "Quizzes need an activated key. Explore and the maps are always free.",
     shareProgress: "Share progress with your school", shareProgressSub: "Optional. Sends all profiles’ names, scores, weak spots and last practice date with your email and device ID to Geo Buddy for the licence holder’s class dashboard. Switching off stops future uploads.",
+    deleteShared: "Delete shared progress", deleteSharedSub: "Removes the names and scores this phone sent for the class dashboard and turns sharing off. Progress on this phone stays.",
+    confirmDeleteShared: "Delete the shared progress of every player on this phone from our server?", deletedShared: "Shared progress deleted", deleteSharedFail: "Not deleted yet. Sharing is off. Go online and try again.",
+    privacy: "Privacy",
     continueQuiz: "Got it", answerIs: "Correct answer",
     classProgress: "Class progress", classEmpty: "No pupil has played on this key yet.", classCount: "{n} pupils", loading: "Loading…",
     reportMistake: "Report a mistake", reportPlaceholder: "What is wrong? (name, spelling, fact, map…)", reportEmail: "Your email (optional)", send: "Send", reportThanks: "Thank you — we will check it",
@@ -246,6 +250,9 @@ const L = {
     theme: "চেহারা", themeSub: "হালকা, গাঢ়, বা ফোনের মতো", theme_auto: "স্বয়ং", theme_light: "হালকা", theme_dark: "গাঢ়",
     licenceSubLocked: "কুইজের জন্য চালু করা কী দরকার। ঘুরে দেখা ও মানচিত্র সবসময় বিনামূল্যে।",
     shareProgress: "স্কুলের সাথে অগ্রগতি শেয়ার", shareProgressSub: "ঐচ্ছিক। লাইসেন্সধারীর ক্লাস ড্যাশবোর্ডের জন্য সব শিশুর নাম, স্কোর, দুর্বল বিষয় ও শেষ অনুশীলনের তারিখ আপনার ইমেইল ও ডিভাইস আইডিসহ জিও বাডিতে পাঠানো হয়। বন্ধ করলে নতুন তথ্য পাঠানো হবে না।",
+    deleteShared: "শেয়ার করা অগ্রগতি মুছুন", deleteSharedSub: "ক্লাস ড্যাশবোর্ডের জন্য এই ফোন থেকে পাঠানো নাম ও স্কোর মুছে যাবে এবং শেয়ার বন্ধ হবে। ফোনের অগ্রগতি থাকবে।",
+    confirmDeleteShared: "এই ফোনের সব খেলোয়াড়ের শেয়ার করা অগ্রগতি আমাদের সার্ভার থেকে মুছবেন?", deletedShared: "শেয়ার করা অগ্রগতি মুছে গেছে", deleteSharedFail: "এখনো মোছা যায়নি। শেয়ার বন্ধ আছে। অনলাইনে গিয়ে আবার চেষ্টা করুন।",
+    privacy: "গোপনীয়তা",
     continueQuiz: "বুঝেছি", answerIs: "সঠিক উত্তর",
     classProgress: "ক্লাসের অগ্রগতি", classEmpty: "এই কী-তে এখনো কোনো শিক্ষার্থী খেলেনি।", classCount: "{n} জন শিক্ষার্থী", loading: "লোড হচ্ছে…",
     reportMistake: "ভুল জানাও", reportPlaceholder: "কী ভুল আছে? (নাম, বানান, তথ্য, মানচিত্র…)", reportEmail: "আপনার ইমেইল (ঐচ্ছিক)", send: "পাঠাও", reportThanks: "ধন্যবাদ — আমরা দেখব",
@@ -277,7 +284,7 @@ const L = {
     worldCount: "{n} টি দেশ",
     division: "বিভাগ", hq: "সদর দপ্তর", area: "আয়তন", pop: "জনসংখ্যা", density: "ঘনত্ব/বর্গকিমি",
     districts: "জেলা", upazilas: "উপজেলা", unions: "ইউনিয়ন", est: "প্রতিষ্ঠা", rivers: "নদী",
-    listen: "শুনুন", favorite: "পছন্দ", starsEarned: "অর্জিত তারা",
+    listen: "শোনো", favorite: "পছন্দ", starsEarned: "অর্জিত তারা",
     favorites: "পছন্দের তালিকা", favoriteRemoved: "পছন্দের তালিকা থেকে সরানো হয়েছে",
     noResults: "কিছু পাওয়া যায়নি", subRegion: "উপ-অঞ্চল", neighbors: "প্রতিবেশী",
     capital: "রাজধানী", flag: "পতাকা",
@@ -292,7 +299,7 @@ const L = {
     qprompts: {
       "bd-hq": "{X} কোন বিভাগের জেলা?",
       "bd-fact": "কোন বিভাগের কথা বলা হয়েছে?",
-      "d-div": "কোন জেলা {X}-এ আছে?",
+      "d-div": "কোন জেলা {X} বিভাগে আছে?",
       "div-d": "{X} কোন বিভাগে?",
       "wf": "এটি কোন দেশের পতাকা?",
       "wc": "কোনটি {X}-এর পতাকা?",
@@ -362,7 +369,18 @@ function lookup(tbl, k) {
   return head && typeof head === "object" ? head[k.slice(dot + 1)] : undefined;
 }
 function t(k) { const v = lookup(L[_lang], k); if (v !== undefined) return v; const e = lookup(L.en, k); return e !== undefined ? e : k; }
-function tvar(k, map) { let s = t(k); for (const [a, b] of Object.entries(map)) s = s.split("{" + a + "}").join(String(b)); return s; }
+/* Bangla genitive: ঢাকা → ঢাকার, সিলেট → সিলেটের, ব্রুনাই → ব্রুনাইয়ের */
+function bnOf(w) {
+  if (/[\u09BE-\u09CC\u0981]$/.test(w)) return w + "র";
+  if (/[ইউং]$/.test(w)) return w + "য়ের";
+  if (/[\u0995-\u09B9\u09BC\u09DC-\u09DF]$/.test(w)) return w + "ের";
+  return w + "-এর";
+}
+function tvar(k, map) {
+  let s = t(k);
+  for (const [a, b] of Object.entries(map)) s = s.split("{" + a + "}-এর").join(bnOf(String(b))).split("{" + a + "}").join(String(b));
+  return s;
+}
 function name(div) { return _lang === "bn" ? div.bn : div.en; }
 function cname(c) { return _lang === "bn" ? c.bn : c.en; }
 function cap(c) { return _lang === "bn" ? c.capitalBn : c.capitalEn; }
@@ -562,6 +580,7 @@ function childSummary(p) {
     lastPractised: p.lastPlayed || "",
   };
 }
+let progressUpload = null;
 async function pushProgress(force) {
   const l = licence();
   if (!l.key || !l.email || l.status !== "full" || D.settings.shareProgress !== true || !navigator.onLine) return;
@@ -569,9 +588,23 @@ async function pushProgress(force) {
   if (!force && now - (D.settings.progressSentAt || 0) < 10 * 60 * 1000) return;
   D.settings.progressSentAt = now; save();
   try {
-    await fetch("/api/progress", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: l.email, device: deviceId(), appVersion: GEO.version || "", children: Object.values(D.profiles).map(childSummary) }) });
+    await (progressUpload = fetch("/api/progress", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: l.email, device: deviceId(), appVersion: GEO.version || "", children: Object.values(D.profiles).map(childSummary) }) }));
   } catch {}
+}
+/* Remove everything this phone sent. Other phones on a shared school key keep theirs. */
+async function deleteSharedProgress() {
+  const l = licence();
+  D.settings.shareProgress = false; save();
+  try { await progressUpload; } catch {} // an upload still in flight must not land after the delete
+  try {
+    const res = await fetch("/api/progress", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "delete", email: l.email, key: l.key, device: deviceId() }) });
+    const r = await res.json();
+    if (!res.ok || typeof r.deleted !== "number") return false;
+    D.settings.progressSentAt = 0; save();
+    return true;
+  } catch { return false; }
 }
 function clearLicence() {
   D.settings.shareProgress = false;
@@ -983,7 +1016,7 @@ function render(name, params) {
     passport: screenPassport, age: screenAge, welcome: screenWelcome, who: screenWho, home: screenHome,
     explore: screenExplore, detail: screenDetail, map: screenMap,
     play: screenPlay, session: screenSession, results: screenResults,
-    daily: screenDaily, parent: screenParent, pin: screenPin, about: screenAbout,
+    daily: screenDaily, parent: screenParent, pin: screenPin, about: screenAbout, privacy: screenPrivacy,
     custom: screenCustom, clock: screenClock, learn: screenLearn, cards: screenCards, class: screenClass, journey: screenJourney,
   }[name];
   // leaving the quiz screen abandons the session: its answer/next timers must
@@ -993,7 +1026,7 @@ function render(name, params) {
   document.title = name === "map" ? "Map — Geo Buddy" : "Geo Buddy";
   const node = sub(params);
   const navFor = { passport:"home", home: "home", journey: "journey", learn: "journey", cards: "journey", play: "play", custom: "play", daily: "play", clock: "play", results: "play",
-    explore: "explore", detail: "explore", map: "map", parent: "home", about: "home", class: "home" }[name];
+    explore: "explore", detail: "explore", map: "map", parent: "home", about: "home", privacy: "home", class: "home" }[name];
   const nav = navFor && profile() ? `<nav class="bnav">${[
     ["home", "🏠", t("navHome")], ["journey", "🗺️", t("navJourney")], ["play", "🎯", t("navPlay")], ["explore", "📚", t("navExplore")], ["map", "🧭", t("navMap")],
   ].map(([id, ic, lb]) => `<button class="${navFor === id ? "on" : ""}" data-bnav="${id}"><span class="ic">${ic}</span><span class="lb">${lb}</span></button>`).join("")}</nav>` : "";
@@ -1115,7 +1148,7 @@ MOUNT.passport = (params = {}) => {
 function screenHome(params = {}) {
   const p = profile();
   const bn = _lang === "bn";
-  const listen = bn ? "শুনো" : "Listen";
+  const listen = bn ? "শোনো" : "Listen";
   const trip = expedition(p, _lang, params.replayIndex);
   const young = trip.band === bands[0], older = trip.band === bands[2];
   const done = p.daily.last === todayKey(), due = dueCount(p);
@@ -1160,7 +1193,7 @@ function screenHome(params = {}) {
 }
 
 function screenAge() {
-  return html(`<div class="choose-age">${scene(mascot, _lang === "bn" ? "🔊 শুনো" : "🔊 Listen")}${agePicker(_lang, profile()?.ageBand)}</div>`);
+  return html(`<div class="choose-age">${scene(mascot, _lang === "bn" ? "🔊 শোনো" : "🔊 Listen")}${agePicker(_lang, profile()?.ageBand)}</div>`);
 }
 MOUNT.age = () => {
   APP.querySelectorAll("[data-band]").forEach(btn => btn.addEventListener("click", () => {
@@ -1707,8 +1740,9 @@ function missionQuestions(p, node) {
     const pool = LANDMARKS.filter(l=>l.scope === node.key);
     qs = shuffle(pool).slice(0,count).map(l => {
       const bd = node.key === "bd", place = bd ? divIdx[l.div] : ctryIdx[l.country];
+      const clue = clues[l.id]?.[_lang === "bn" ? 1 : 0] || lname(l) + " · " + lfact(l);
       return {type:"lm-clue", kind:"text", lmId:l.id, itemId:l.id, answerId:place.id,
-        prompt: lname(l) + " · " + lfact(l) + " " + passportText(bd ? "Which division?" : "Which country?",bd ? "কোন বিভাগ?" : "কোন দেশ?"),
+        prompt: clue + " " + passportText(bd ? "Which division?" : "Which country?",bd ? "কোন বিভাগ?" : "কোন দেশ?"),
         choices: fillChoices(bd ? DIVS : CTRY, place, bd ? name : cname)};
     });
   } else {
@@ -1724,6 +1758,7 @@ function missionQuestions(p, node) {
   }
   if (little) for (const q of qs) {
     q.listen = true;
+    if (q.map === "bd-d") q.within = node.key; // the youngest search one division, not all 64 districts
     if (q.choices) q.choices = shuffle([q.choices.find(c=>c.id===q.answerId), q.choices.find(c=>c.id!==q.answerId)]);
   }
   return qs;
@@ -2222,7 +2257,7 @@ MOUNT.session = function (conf) {
     if (q.listen) {
       const read = document.createElement("button");
       read.className = "trip-link";
-      read.textContent = _lang === "bn" ? "🔊 আবার শুনো" : "🔊 Listen again";
+      read.textContent = _lang === "bn" ? "🔊 আবার শোনো" : "🔊 Listen again";
       read.addEventListener("click", () => speak(q.prompt, _lang));
       rootEl.querySelector(".q-prompt").after(read);
       if (D.settings.soundEnabled) speak(q.prompt, _lang);
@@ -2368,18 +2403,19 @@ function mountChoiceQuestion(s, q) {
     });
   });
 }
+const outside = (within, id) => !!within && distIdx[id]?.div !== within;
 function mountMapQuestion(s, q) {
   const canvas = APP.querySelector("[data-mapcanvas]");
   const md = makeMapModel(q.map);
   // open on the answer's region so the target is tappable on a phone
-  viewFit(canvas, md, quizFrameBBox(md, q.answerId), 0.18, 6);
-  const redraw = () => drawMap(canvas, md, canvas._quizOpts || { interact: md.kind, target: q.answerId, mode: "quiz" });
+  viewFit(canvas, md, q.within ? md.bboxOf(DISTS.filter((d) => d.div === q.within).map((d) => d.id)) : quizFrameBBox(md, q.answerId), 0.18, 6);
+  const redraw = () => drawMap(canvas, md, canvas._quizOpts || { interact: md.kind, target: q.answerId, mode: "quiz", within: q.within });
   canvas._quizOpts = null;
   redraw();
   attachMapGestures(canvas, md, {
     redraw,
     tap: (hit) => {
-      if (s.answered !== s.idx || !hit) return;
+      if (s.answered !== s.idx || !hit || outside(q.within, hit)) return;
       answerSession(s, q, hit, canvas, q.answerId);
     },
   });
@@ -2440,14 +2476,14 @@ function applyFeedback(q, ok, pick, spot) {
     const canvas = APP.querySelector("[data-mapcanvas]");
     if (canvas) {
       const md = makeMapModel(q.map);
-      canvas._quizOpts = { interact: "none", target: q.answerId, picked: pick, ok, mode: "quiz" };
+      canvas._quizOpts = { interact: "none", target: q.answerId, picked: pick, ok, mode: "quiz", within: q.within };
       const ctl = canvas.closest(".map-wrap")?.querySelector(".map-ctl");
       if (ctl) ctl.classList.add("hidden");
       const redraw = () => drawMap(canvas, md, canvas._quizOpts);
       redraw();
       // glide to the answer (and the miss, if any) so the child sees where it is
       const box = md.bboxOf([q.answerId, pick].filter(Boolean));
-      if (box) {
+      if (box && !q.within) {
         const cur = { ...getView(canvas, md) };
         const to = { ...viewFit(canvas, md, box, 0.6, md.kind === "world" ? 5 : 2.2) };
         canvas._view = cur;
@@ -2924,6 +2960,7 @@ function tint(hex, light) {
   return `#${nr.toString(16).padStart(2, "0")}${ng.toString(16).padStart(2, "0")}${nb.toString(16).padStart(2, "0")}`;
 }
 function normalFill(md, id, opts) {
+  if (outside(opts.within, id)) return isDark() ? "#22332C" : "#E8E8D5";
   const isT = String(id) === String(opts.target);
   if (opts.ok && isT) return "#2FA56A";
   if (opts.picked && String(id) === String(opts.picked) && !opts.ok) return "#F49B1F";
@@ -3079,6 +3116,7 @@ function drawLabels(ctx, canvas, md, v, opts) {
     const en = md.entries.find((e) => e.key === k) || md.byId[String(md.toId(k))];
     if (!en) continue;
     const id = en.id;
+    if (outside(opts.within, id)) continue;
     if (opts.interact !== "none" && String(id) === String(opts.target)) continue;
     const txt = nameOf(id);
     if (!txt) continue;
@@ -3534,6 +3572,10 @@ function licCard() {
         <span><span class="tt">📊 ${t("shareProgress")}</span><br><span class="ds">${t("shareProgressSub")}</span></span>
         <button class="switch ${D.settings.shareProgress === true ? "on" : ""}" role="switch" aria-checked="${D.settings.shareProgress === true}" aria-label="${t("shareProgress")}" data-action="p-share"></button>
       </div>
+      <div class="setting">
+        <span><span class="tt">${t("deleteShared")}</span><br><span class="ds">${t("deleteSharedSub")}</span></span>
+        <button class="btn btn-mini" style="background:var(--bad);color:#fff" aria-label="${t("deleteShared")}" data-action="p-unshare">🗑</button>
+      </div>
       ${l.isTeacher ? `<button class="btn btn-primary" style="margin:10px 0" data-nav="class">🎓 ${t("classProgress")}</button>` : ""}
       <details class="tc"><summary>🎓 ${t("teacherCode")}</summary>
         <div class="row-inl"><input id="lic-tc" class="lic-inp" spellcheck="false" autocomplete="off" placeholder="TP-XXXX-XXXX" value="${l.tc || ""}"><button class="btn btn-mini btn-paper" data-action="p-lic-tc">${t("save")}</button></div>
@@ -3570,6 +3612,9 @@ function screenParent() {
       <div class="btn-row" style="margin-top:14px">
         <button class="btn btn-paper" data-action="p-export">📥 ${t("export")}</button>
         <button class="btn btn-paper" data-nav="about">ℹ️ ${t("about")}</button>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-paper" data-nav="privacy">🛡️ ${t("privacy")}</button>
       </div>
     </div>
     ${packsCard()}
@@ -3640,6 +3685,13 @@ MOUNT.parent = (params) => {
     }
   });
   bindAction(APP, "p-share", () => { D.settings.shareProgress = D.settings.shareProgress !== true; save(); if (D.settings.shareProgress) pushProgress(true); render("parent"); });
+  bindAction(APP, "p-unshare", async (e, btn) => {
+    if (!confirm(t("confirmDeleteShared"))) return;
+    btn.disabled = true;
+    const done = await deleteSharedProgress();
+    if (APP.contains(btn)) render("parent");
+    toast(done ? "✅ " + t("deletedShared") : t("deleteSharedFail"));
+  });
   bindAction(APP, "p-lic-tc", async () => {
     const l = licence();
     l.tc = ((APP.querySelector("#lic-tc") || {}).value || "").trim().toUpperCase();
@@ -3663,6 +3715,10 @@ function screenAbout() {
       <p style="font-size:14px;line-height:1.6;margin-top:8px">${t("dataSources")}</p>
       <p class="attr" style="margin-top:12px">${t("made")}</p>
     </div>`);
+}
+
+function screenPrivacy() {
+  return html(`<h2 class="sec-title">🛡️ ${privacy[_lang].title}</h2><div class="card privacy">${privacyHTML(_lang)}</div>`);
 }
 
 /* ================= boot & global events ================= */
@@ -3816,7 +3872,7 @@ function setupServiceWorker() {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController || reloading) return; // first install: nothing to swap
     const cur = stack[stack.length - 1];
-    const quiet = !cur || ["welcome", "who", "home", "play", "explore", "map", "parent", "about", "daily", "custom", "clock", "results", "detail"].includes(cur.name);
+    const quiet = !cur || ["welcome", "who", "home", "play", "explore", "map", "parent", "about", "privacy", "daily", "custom", "clock", "results", "detail"].includes(cur.name);
     const doReload = () => { reloading = true; location.reload(); };
     if (quiet) doReload();
     else toastAction("🔄 " + t("updateReady"), doReload);
@@ -3835,4 +3891,4 @@ function boot() {
 boot();
 
 // exported only for the build smoke test (scripts/smoke.mjs); harmless in the browser
-export const __test = { missionQuestions, chapterRoute, bumpAndStars, passportPlaces, LANDMARKS, landmarkQuestions, lmPlace, PACKS, photoSrc, audioFile, installPack, removePack, drawShape, makeMapModel, EXTRAS, mascot, journeyNodes, nodeStars, childSummary, sale, refreshSale, lockMark, typedMatches, normAnswer, bumpItem, srsWeight, dueCount, deckFor, entTypeOf, buildDailyQuestions, buildQuestionList, divQuestions, distQuestions, countryQuestions, fillChoices, shuffle, GEO, D, profile, t, _lang: () => _lang, go, render, back, newProfile, startSession, answerSession, SETUP, APP, boot, isFav: (type, id) => isFav(profile(), type, id), toggleFav: (type, id) => toggleFav(profile(), type, id), getLevel, getXP, BADGES, checkBadges, licence, licenceLabel, hasScope, deviceId, activateLicence, refreshLicence, clearLicence, LICENCE_SCOPES, APP_LOCKED, isLocked: () => APP_LOCKED, setLocked: (v) => { APP_LOCKED = !!v; } };
+export const __test = { bnOf, setLang: (l) => { _lang = l; }, deleteSharedProgress, pushProgress, missionQuestions, chapterRoute, bumpAndStars, passportPlaces, LANDMARKS, landmarkQuestions, lmPlace, PACKS, photoSrc, audioFile, installPack, removePack, drawShape, makeMapModel, EXTRAS, mascot, journeyNodes, nodeStars, childSummary, sale, refreshSale, lockMark, typedMatches, normAnswer, bumpItem, srsWeight, dueCount, deckFor, entTypeOf, buildDailyQuestions, buildQuestionList, divQuestions, distQuestions, countryQuestions, fillChoices, shuffle, GEO, D, profile, t, _lang: () => _lang, go, render, back, newProfile, startSession, answerSession, SETUP, APP, boot, isFav: (type, id) => isFav(profile(), type, id), toggleFav: (type, id) => toggleFav(profile(), type, id), getLevel, getXP, BADGES, checkBadges, licence, licenceLabel, hasScope, deviceId, activateLicence, refreshLicence, clearLicence, LICENCE_SCOPES, APP_LOCKED, isLocked: () => APP_LOCKED, setLocked: (v) => { APP_LOCKED = !!v; } };

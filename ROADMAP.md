@@ -1,6 +1,6 @@
 # Geo Buddy — Bangladesh & World Geography for Kids
 
-Current release **v2.8**. The release history below records earlier design choices.
+Current release **v2.9**. The release history below records earlier design choices.
 
 ## Product direction and release policy
 
@@ -14,6 +14,8 @@ Group related work into bounded releases. Run targeted checks during development
 - **2.7** My Passport records detail visits and correct answers. Earlier successful answers count towards stamps. Four souvenir goals, per-place skill breakdowns and separate recall intervals for each quiz type. Three consecutive correct answers earn a skill seal until a miss. New skill history starts with v2.7.
 - **2.8** Bagha’s adventures. Three illustrated chapters with open access to 16 stops and the existing star records. Age-based delivery, balloon and postcard missions. An optional home district starts the local route and study deck. Stored in the profile and manual backups, omitted from classroom reports.
 - **2.9** Bangla voice, privacy and phone QA. Publish the Google TTS Bangla clips (needs `GOOGLE_TTS_KEY` from the owner), a privacy notice, deletion controls for progress held on the server, and fixes from testing on real phones.
+  - Ready: privacy notice in English and Bangla (in the app and at `/privacy.html`). Parent Zone → Licence → Delete shared progress removes the rows this phone sent, needs the activation key and leaves other phones on a school key alone. Ages 5-7 search one division instead of all 64 districts. 14 postcard clues no longer contain the answer. Natural Bangla genitives and one spelling of শোনো.
+  - Waiting on the owner: `GOOGLE_TTS_KEY` for the voice clips, and the real-phone check.
 - **3.0** Map puzzles, Where Is Bagha and shared-phone games.
 - **3.1** Family reporting and worksheets.
 - **3.2** Play Store distribution.
