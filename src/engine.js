@@ -1,6 +1,7 @@
 // Geo Buddy — the whole app: screens, state, quiz modes, map explorer, parent zone.
 // Loaded as an ES module after geo-data.js / geo-flags.js / *-map-data.js globals.
 
+import { catalogue, matches, layers, atlasParams, atlasKind } from "./atlas.js";
 import { bands, ageLabel, agePicker, expedition, scene } from "./adventure.js";
 import { GEO } from "../geo-data.js";
 import { flagUrl } from "../geo-flags.js";
@@ -71,7 +72,7 @@ const L = {
     "welcome.start": "Start exploring",
     langSwitch: "বাংলা",
     hello: "Hello", helloDone: "Great job",
-    navHome: "Home", navPlay: "Play", navExplore: "Explore", navParent: "Parents", navMap: "Map", navJourney: "Journey",
+    navHome: "Home", navPlay: "Play", navExplore: "Explore", navParent: "Parents", navMap: "Atlas", navJourney: "Journey",
     journeyStars: "{n} of {total} stars", journeyHint: "Earn a star on each stop to open the next one",
     tipDaily: "Today's challenge is waiting!", tipWeak: "Let's fix a weak spot today!", tipExplore: "Let's explore somewhere new!",
     explore: "Explore", exploreSub: "Browse divisions & countries, see photos and fun facts",
@@ -212,7 +213,7 @@ const L = {
     "welcome.start": "শুরু করি",
     langSwitch: "English",
     hello: "হ্যালো", helloDone: "দারুণ!",
-    navHome: "হোম", navPlay: "খেলা", navExplore: "ঘুরে দেখি", navParent: "অভিভাবক", navMap: "মানচিত্র", navJourney: "যাত্রা",
+    navHome: "হোম", navPlay: "খেলা", navExplore: "ঘুরে দেখি", navParent: "অভিভাবক", navMap: "অ্যাটলাস", navJourney: "যাত্রা",
     journeyStars: "{total}টির মধ্যে {n} তারা", journeyHint: "প্রতিটি ধাপে একটি তারা পেলে পরেরটি খুলবে",
     tipDaily: "আজকের চ্যালেঞ্জ অপেক্ষা করছে!", tipWeak: "চলো আজ একটা দুর্বল জায়গা ঠিক করি!", tipExplore: "চলো নতুন কোথাও ঘুরে আসি!",
     explore: "ঘুরে দেখি", exploreSub: "বিভাগ ও দেশ ঘুরে দেখো, ছবি এবং মজার তথ্য",
@@ -968,6 +969,7 @@ const APP = (() => {
 })();
 
 function render(name, params) {
+  if (name !== "map") APP.classList.remove("atlas-wide");
   if (name === "home" && !profile()) return replace("who");
   if (name === "home" && !bands.includes(profile().ageBand)) return replace("age");
   const sub = {
@@ -1447,6 +1449,17 @@ MOUNT.detail = (params) => {
   const p = profile();
   const item = params.kind === "div" ? divIdx[params.id] : params.kind === "z" ? distIdx[params.id] : params.kind === "l" ? lmIdx[params.id] : ctryIdx[params.id];
   const favT = params.kind === "div" ? "d" : params.kind === "z" ? "z" : params.kind === "l" ? "l" : "c";
+  const mapped = atlasByKey.get((params.kind === "z" ? "dist" : params.kind) + ":" + params.id);
+  if (mapped) {
+    const locate = document.createElement("button");
+    locate.className = "atlas-locate";
+    locate.textContent = _lang === "bn" ? "◎ মানচিত্রে দেখো" : "◎ Show on map";
+    locate.onclick = () => {
+      if (stack.at(-2)?.name === "map" && stack.at(-2).params?.selected === mapped.key) back();
+      else go("map", atlasParams(mapped));
+    };
+    APP.querySelector(".screen-in").prepend(locate);
+  }
   APP.querySelectorAll("[data-nav=detail]").forEach((b) => b.addEventListener("click", () => go("detail", { kind: b.getAttribute("data-kind"), id: b.getAttribute("data-id") })));
   bindAction(APP, "lm-quiz", () => {
     const l = item;
@@ -2711,9 +2724,9 @@ function attachMapGestures(canvas, md, on) {
 }
 function mapControlsHTML() {
   return `<div class="map-ctl">
-    <button type="button" data-mapctl="in" aria-label="Zoom in">+</button>
-    <button type="button" data-mapctl="out" aria-label="Zoom out">−</button>
-    <button type="button" data-mapctl="reset" aria-label="Reset">⟲</button>
+    <button type="button" data-mapctl="in" aria-label="${_lang === "bn" ? "বড় করো" : "Zoom in"}">+</button>
+    <button type="button" data-mapctl="out" aria-label="${_lang === "bn" ? "ছোট করো" : "Zoom out"}">−</button>
+    <button type="button" data-mapctl="reset" aria-label="${_lang === "bn" ? "প্রথম অবস্থায় ফেরাও" : "Reset"}">⟲</button>
   </div>`;
 }
 
@@ -2773,7 +2786,8 @@ function drawMap(canvas, md, opts = {}) {
     const isTarget = String(id) === String(opts.target);
     const isPicked = String(id) === String(opts.picked);
     const isHover = opts.hover != null && String(id) === String(opts.hover);
-    ctx.fillStyle = normalFill(md, id, opts);
+    ctx.fillStyle = isHover && opts.mode === "atlas" ? "#ffab35"
+      : opts.riverLayer ? (isDark() ? "#386452" : "#c6dfb7") : normalFill(md, id, opts);
     ctx.fill(en.path);
     if (isHover) { ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.fill(en.path); }
     ctx.strokeStyle = ink.stroke;
@@ -2788,14 +2802,6 @@ function drawMap(canvas, md, opts = {}) {
   if (md.kind === "world") drawAtlasOver(ctx, canvas, md, v, opts);
   else drawBDRivers(ctx, canvas, md, v, opts);
   if (opts.labels !== false) drawLabels(ctx, canvas, md, v, opts);
-  if (md.kind !== "world" && opts.mode === "explore") drawBDPins(ctx, canvas, md, v);
-  // legend
-  const legend = APP.querySelector(".map-legend");
-  if (legend) {
-    legend.innerHTML = md.kind === "bd" || md.kind === "bd-d"
-      ? DIVS.map((d) => `<span><span class="sw" style="background:${DIV_PALETTE[d.id]}"></span>${_lang === "bn" ? d.bn : d.en}</span>`).join("")
-      : "";
-  }
 }
 /* atlas layers — the globe outline and a faint 30° graticule sit under the land */
 const ATLAS = { grat: "rgba(14,59,46,.10)", gratDark: "rgba(241,238,228,.10)", edge: "rgba(14,59,46,.35)", edgeDark: "rgba(241,238,228,.35)",
@@ -2831,6 +2837,7 @@ function drawAtlasOver(ctx, canvas, md, v, opts) {
   ctx.lineCap = "round";
   for (const r of a.rivers) ctx.stroke(r);
   if (a.sphere) { ctx.strokeStyle = dark ? ATLAS.edgeDark : ATLAS.edge; ctx.lineWidth = 1.2 / v.k; ctx.stroke(a.sphere); }
+  if (opts.quiet) return;
   // marker dots for countries still too small to tap at this zoom
   const cssScale = (canvas.clientWidth || md.W) / md.W;
   const r = md.dotR(v.k, cssScale);
@@ -2838,8 +2845,10 @@ function drawAtlasOver(ctx, canvas, md, v, opts) {
     const en = md.byId[String(d.id)];
     if (!en || !md.showsDot(en, v.k, cssScale)) continue;
     const isT = String(d.id) === String(opts.target), isP = String(d.id) === String(opts.picked);
-    ctx.beginPath(); ctx.arc(d.x, d.y - md.oy, r, 0, Math.PI * 2);
+    const selectedDot = opts.mode === "atlas" && d.id === opts.hover;
+    ctx.beginPath(); ctx.arc(d.x, d.y - md.oy, selectedDot ? 2*r : r, 0, Math.PI * 2);
     ctx.fillStyle = opts.ok && isT ? "#2FA56A" : isP && !opts.ok ? "#F49B1F" : (!opts.ok && opts.picked && isT) ? "#7FD19F" : (dark ? ATLAS.dotDark : ATLAS.dot);
+    if (selectedDot) ctx.fillStyle = "#ba3921";
     ctx.globalAlpha = 0.85; ctx.fill(); ctx.globalAlpha = 1;
     ctx.lineWidth = 1 / (cssScale * v.k); ctx.strokeStyle = dark ? "#0F1D18" : "#FFFFFF"; ctx.stroke();
   }
@@ -2847,6 +2856,7 @@ function drawAtlasOver(ctx, canvas, md, v, opts) {
   // zoomed right in), seas once there is room, continents only at the overview
   const px = (n) => n / (cssScale * v.k);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (opts.mode === "atlas") return;
   for (const tx of WORLD_TEXT) {
     if (tx.kind === "continent" && v.k > 1.8) continue;
     if (tx.kind === "sea" && (v.k < 2 || v.k > 7)) continue;
@@ -2870,7 +2880,7 @@ function drawBDRivers(ctx, canvas, md, v, opts) {
   ctx.globalAlpha = 0.9;
   BD_RIVER_PATHS.forEach((pth) => { if (pth) ctx.stroke(pth); });
   ctx.globalAlpha = 1;
-  if (opts.interact === "none" && opts.target != null) return; // reveal state: keep it clean
+  if (opts.mode === "atlas" || opts.quiet || (opts.interact === "none" && opts.target != null)) return; // reveal state: keep it clean
   const cssScale = (canvas.clientWidth || md.W) / md.W;
   const px = (n) => n / (cssScale * v.k);
   const big = new Set(["Padma", "Jamuna", "Meghna"]);
@@ -2884,37 +2894,6 @@ function drawBDRivers(ctx, canvas, md, v, opts) {
     ctx.fillStyle = dark ? "#8CC4E8" : "#1F5F8B";
     ctx.fillText(label, r.lx, r.ly - px(7));
   }
-}
-/* v2.3: landmark pins on the Bangladesh maps (explorer only) — tap one to open it */
-function drawBDPins(ctx, canvas, md, v) {
-  const cssScale = (canvas.clientWidth || md.W) / md.W;
-  const px = (n) => n / (cssScale * v.k);
-  const r = px(9);
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  const drawn = [];
-  for (const l of LANDMARKS) {
-    if (l.scope !== "bd" || !l.px) continue;
-    const [x, y] = l.px;
-    if (drawn.some(([dx, dy]) => Math.hypot(dx - x, dy - y) < r * 1.8)) continue; // clustered at this zoom — zoom in to separate
-    drawn.push([x, y]);
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.fill();
-    ctx.lineWidth = px(1.5); ctx.strokeStyle = "#F49B1F"; ctx.stroke();
-    ctx.font = `${px(11)}px sans-serif`;
-    ctx.fillStyle = "#000";
-    ctx.fillText(l.kind === "natural" ? "🌿" : l.kind === "ancient" ? "🏺" : "🏛️", x, y + px(0.5));
-  }
-}
-function bdPinAt(canvas, md, v, x, y) {
-  const cssScale = (canvas.clientWidth || md.W) / md.W;
-  const r = 12 / (cssScale * v.k);
-  let best = null, bd = Infinity;
-  for (const l of LANDMARKS) {
-    if (l.scope !== "bd" || !l.px) continue;
-    const d = Math.hypot(x - l.px[0], y - l.px[1]);
-    if (d < r && d < bd) { bd = d; best = l; }
-  }
-  return best;
 }
 /* Labels are sized in on-screen CSS px (not map units) so they stay readable
    at every zoom, and placed greedily biggest-first so none overlap; zooming
@@ -2955,17 +2934,15 @@ function drawLabels(ctx, canvas, md, v, opts) {
   const ctlTL = toPath(md.W - S(56), md.H - S(140)), ctlBR = toPath(md.W, md.H);
   const hintTL = toPath(0, md.H - S(44)), hintBR = toPath(S(Math.min(cssW * 0.7, 260)), md.H);
   const placed = [[ctlTL[0], ctlTL[1], ctlBR[0], ctlBR[1]], [hintTL[0], hintTL[1], hintBR[0], hintBR[1]]];
-  if (md.kind !== "world" && opts.mode === "explore") { // landmark pins are fixed; labels move out of their way
-    const pr = px(10);
-    for (const l of LANDMARKS) if (l.scope === "bd" && l.px) placed.push([l.px[0] - pr, l.px[1] - pr, l.px[0] + pr, l.px[1] + pr]);
-  }
-  const minLand = md.kind === "world" ? 26 : 0; // CSS px of land needed before a country gets a label
+  if (opts.mode === "atlas") placed.length = 0;
+  const minLand = md.kind === "world" ? 26 : (opts.mode === "atlas" && md.kind === "bd-d" ? 42 : 0); // CSS px of land needed before a country gets a label
   // keep a label inside the visible canvas ("apai Nawabganj" used to be cut at the edge)
   const [visL, visT] = toPath(0, 0), [visR, visB] = toPath(md.W, md.H);
   for (const c of cands) {
-    if (c.wCss < minLand && md.kind === "world") continue;
+    if (c.wCss < minLand && String(opts.hover) !== String(c.id)) continue;
     const w = ctx.measureText(c.txt).width, h = px(size) * 1.25;
     if (md.kind !== "world") c.x = Math.min(Math.max(c.x, visL + w / 2 + px(4)), visR - w / 2 - px(4));
+    if (opts.mode === "atlas" && (c.x-w/2 < visL || c.x+w/2 > visR || c.y-h/2 < visT || c.y+h/2 > visB)) continue;
     let r = [c.x - w / 2 - px(3), c.y - h / 2, c.x + w / 2 + px(3), c.y + h / 2];
     const hits = (rr) => placed.some((p) => rr[0] < p[2] && rr[2] > p[0] && rr[1] < p[3] && rr[3] > p[1]);
     if (hits(r)) {
@@ -3014,84 +2991,237 @@ function quizFrameBBox(md, answerId) {
 }
 
 /* ---------- map explorer screen ---------- */
-function screenMap(params = {}) {
-  const kind = params.kind || "bd";
-  const level = params.level || (kind === "bd" ? "div" : "world");
-  const bdLevel = kind === "bd" ? `
-    <div class="chips level-chips">
-      <button class="chip ${level === "div" ? "on" : ""}" data-action="map-level" data-level="div">🗺️ ${t("levelDivisions")}</button>
-      <button class="chip ${level === "dist" ? "on" : ""}" data-action="map-level" data-level="dist">🧩 ${t("levelDistricts")}</button>
-    </div>` : "";
-  const W = kind === "world" ? 900 : 640;
-  const H = kind === "world" ? 640 : 840;
-  return html(`
-    <div class="tabs">
-      <button class="tab ${kind === "bd" || kind === "bd-d" ? "on" : ""}" data-action="map-kind" data-kind="bd"><img class="tab-flag" src="${flagUrl("bd")}" alt=""> ${t("sectionBD")}</button>
-      <button class="tab ${kind === "world" ? "on" : ""}" data-action="map-kind" data-kind="world">🌍 ${t("sectionWorld")}</button>
-    </div>
-    ${bdLevel}
-    <div class="map-wrap">
-      <canvas class="map-canvas" data-mapcanvas="1" width="${W}" height="${H}" style="width:100%"></canvas>
-      ${mapControlsHTML()}
-      <div class="map-hint" id="maptip"></div>
-    </div>
-    <div class="map-legend"></div>
-    <div class="card" id="mapinfo"><p style="color:var(--ink-soft)">👆 ${t(level === "dist" ? "map.hint.bdd" : kind === "bd" ? "map.hint.bd" : "map.hint.world")}</p></div>
-    <p class="ds map-count">${kind === "bd" ? tvar("mapCountBD", { d: DIVS.length, z: DISTS.length }) : tvar("mapCountWorld", { c: GEO.countries.filter((c) => c.hasMap !== false).length })}</p>
-    <div class="btn-row"><button class="btn btn-paper" data-nav="play">🎯 ${t("play")}</button></div>`);
+const atlasRows = catalogue(GEO, BD_RIVERS, WORLD_TEXT);
+const atlasByKey = new Map(atlasRows.map(row => [row.key, row]));
+const atlasTitle = row => _lang === "bn" ? row.item.bn : row.item.en;
+const atlasLayer = row => layers[row.scope][row.layer][_lang === "bn" ? 1 : 0];
+function mapState(params) {
+  const scope = params.kind === "world" ? "world" : "bd";
+  const level = Object.hasOwn(layers[scope], params.level) ? params.level : Object.keys(layers[scope])[0];
+  return { scope, level, kind: scope === "world" ? "world" : level === "dist" ? "bd-d" : "bd" };
 }
+
+function screenMap(params = {}) {
+  const { scope, level, kind } = mapState(params);
+  const bn = _lang === "bn";
+  const prompt = bn ? "স্থান, রাজধানী বা নদী খুঁজো" : "Search places, capitals or rivers";
+  const md = makeMapModel(kind);
+  return html(`<section class="atlas">
+    <div class="atlas-search">
+      <input type="search" autocomplete="off" id="atlas-query" placeholder="${prompt}" aria-label="${prompt}" aria-controls="atlas-hits">
+      <div id="atlas-hits" hidden></div>
+    </div>
+    <div class="atlas-tabs">
+      ${["bd","world"].map(k => `<button data-action="map-kind" data-kind="${k}" aria-pressed="${scope === k}">${k === "bd" ? '<img alt="" src="' + flagUrl("bd") + '"> ' + t("sectionBD") : "🌏 " + t("sectionWorld")}</button>`).join("")}
+    </div>
+    <div class="atlas-layers">${Object.entries(layers[scope]).map(([key, title]) => `<button data-action="map-level" data-level="${key}" aria-pressed="${level === key}">${title[bn ? 1 : 0]}</button>`).join("")}</div>
+    <div class="atlas-board">
+      <div class="map-wrap">
+        <canvas class="map-canvas" data-mapcanvas="1" width="${md.W}" height="${md.H}" aria-label="${layers[scope][level][bn ? 1 : 0]}"></canvas>
+        ${mapControlsHTML()}
+        <button class="atlas-expand" aria-label="${bn ? "বড় মানচিত্র" : "Expand map"}" aria-pressed="false">⛶</button>
+      </div>
+      <section id="mapinfo" aria-live="polite"></section>
+    </div>
+    ${scope === "bd" && !["river","l"].includes(level) ? `<div class="map-legend">${DIVS.map(d => `<span><span class="sw" style="background:${DIV_PALETTE[d.id]}"></span>${name(d)}</span>`).join("")}</div>` : ""}
+    <div class="atlas-index"></div>
+  </section>`);
+}
+
+// Positions are stored in path space. Apply the model's vertical padding only
+// when translating a position into a viewport coordinate.
+function drawAtlasPins(canvas, md, rows, selected, question) {
+  const v = getView(canvas, md), ctx = canvas.getContext("2d");
+  const unit = md.W / (canvas.clientWidth || md.W) / v.k;
+  const pins = [];
+  const physical = rows[0]?.type !== "l";
+  ctx.save();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  const ordered = selected ? [selected, ...rows.filter(r => r !== selected)] : rows;
+  const boxes = [];
+  for (const row of ordered) {
+    const [x,y] = row.point;
+    const sx = x*v.k+v.tx, sy = (y+md.oy)*v.k+v.ty;
+    if (sx < 0 || sy < 0 || sx > md.W || sy > md.H) continue;
+    if (question && selected !== row) continue;
+    if (pins.some(p => Math.hypot(x-p.x,y-p.y) < (physical ? 15 : 25)*unit)) continue;
+    const active = selected === row;
+    const color = active ? "#b2321f" : physical ? "#105577" : "#105642";
+    if (active && row.type === "river") {
+      ctx.lineWidth = 4*unit; ctx.strokeStyle = "#0063b0"; ctx.stroke(new Path2D(row.item.d));
+    }
+    const radius = (active ? 11 : physical ? 6 : 8)*unit;
+    ctx.beginPath(); ctx.arc(x,y,radius,0,2*Math.PI);
+    ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = unit*2; ctx.strokeStyle="#fff"; ctx.stroke();
+    ctx.fillStyle="#fff"; ctx.font = "bold " + (12*unit) + "px sans-serif";
+    if (question || !physical) ctx.fillText(question ? "?" : "★", x,y);
+    const pin = { row,x,y };
+    pins.push(pin);
+    if (question || (!physical && !active)) continue;
+    const title = atlasTitle(row);
+    ctx.font = "bold " + (12*unit) + "px sans-serif";
+    const w = ctx.measureText(title).width + 12*unit;
+    const left = Math.max(-v.tx/v.k+unit*2, Math.min(x-w/2,(md.W-v.tx)/v.k-w-2*unit));
+    const top = sy < 40*unit*v.k ? y+radius+3*unit : y-radius-24*unit;
+    const box = [left,top,left+w,top+21*unit];
+    if (boxes.some(b => box[0]<b[2] && box[2]>b[0] && box[1]<b[3] && box[3]>b[1])) continue;
+    pin.box = box; boxes.push(box);
+    ctx.fillStyle = color; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(left,top,w,21*unit,6*unit);
+    else ctx.rect(left,top,w,21*unit);
+    ctx.fill();
+    ctx.fillStyle="#fff"; ctx.fillText(title,left+w/2,top+11*unit);
+  }
+  ctx.restore();
+  return pins;
+}
+
 MOUNT.map = (params = {}) => {
-  const kind = params.kind === "world" ? "world" : (params.level === "dist" ? "bd-d" : "bd");
+  const { scope, level, kind } = mapState(params);
+  const rows = atlasRows.filter(r => r.scope === scope && r.layer === level);
+  const points = !!rows[0].point;
+  const physical = points && level !== "l";
+  const bn = _lang === "bn", say = (en, bangla) => bn ? bangla : en;
   const canvas = APP.querySelector("[data-mapcanvas]");
   const md = makeMapModel(kind);
-  const isBD = kind !== "world";
-  const hintKey = kind === "bd-d" ? "map.hint.bdd" : isBD ? "map.hint.bd" : "map.hint.world";
-  const tip = APP.querySelector("#maptip");
   const info = APP.querySelector("#mapinfo");
-  let hover = null;
-  const objOf = (id) => kind === "bd-d" ? distIdx[id] : kind === "bd" ? divIdx[id] : ctryIdx[id];
-  const nameOf = (id) => kind === "bd-d" ? dname(distIdx[id]) : kind === "bd" ? name(divIdx[id]) : cname(ctryIdx[id]);
-  const redraw = () => drawMap(canvas, md, { interact: true, labels: true, mode: "explore", hover });
-  const setHover = (id) => {
-    if (id === hover) return;
-    hover = id;
-    if (id && objOf(id)) {
-      tip.textContent = nameOf(id);
-      info.innerHTML = infoRow(objOf(id), kind);
-    } else {
-      tip.textContent = t(hintKey);
-      info.innerHTML = `<p style="color:var(--ink-soft)">👆 ${t(hintKey)}</p>`;
-    }
-    redraw();
-  };
-  tip.textContent = t(hintKey);
+  const index = APP.querySelector(".atlas-index");
+  const query = APP.querySelector("#atlas-query"), hits = APP.querySelector("#atlas-hits");
+  const state = stack.at(-1);
+  const selected = rows.find(row => row.key === params.selected);
+  const question = !!params.challenge && physical && !!selected;
+  let pins = [];
+  function redraw() {
+    drawMap(canvas, md, { mode: "atlas", labels: !points, quiet: points, riverLayer: level === "river", hover: !points && selected?.id });
+    if (points) pins = drawAtlasPins(canvas, md, rows, selected, question);
+    if (state) state.params = { ...params, view: { ...getView(canvas, md) } };
+  }
+  function open(row, focus = true) {
+    const next = atlasParams(row);
+    if (!focus && scope === row.scope && level === row.layer) next.view = getView(canvas, md);
+    replace("map", next);
+  }
+  if (params.view) canvas._view = { ...params.view };
+  else if (selected && !question) {
+    if (selected.point) {
+      const [x,y] = selected.point;
+      const zoom = level === "l" ? (scope === "world" ? 5 : 2.3) : scope === "world" ? 1.7 : 1.5;
+      viewFit(canvas, md, [x,y+md.oy,x,y+md.oy], 0, zoom);
+    } else viewFit(canvas, md, md.byId[selected.id]?.main, .45, md.kMax);
+  }
   redraw();
   attachMapGestures(canvas, md, {
     redraw,
-    hover: setHover,
     tap: (id, pt) => {
-      if (isBD && pt) {
-        const v = getView(canvas, md);
-        const pin = bdPinAt(canvas, md, v, (pt.x - v.tx) / v.k, (pt.y - v.ty) / v.k);
-        if (pin) { go("detail", { kind: "l", id: pin.id }); return; }
+      if (question) return;
+      if (!points) {
+        const row = atlasByKey.get(level + ":" + id);
+        if (row) open(row, false);
+        return;
       }
-      if (!id || !objOf(id)) return;
-      go("detail", kind === "world" ? { kind: "c", id } : kind === "bd-d" ? { kind: "z", id } : { kind: "div", id });
-    },
+      const v = getView(canvas, md);
+      const x = (pt.x-v.tx)/v.k, y = (pt.y-v.ty)/v.k-md.oy;
+      const r = 16*md.W/canvas.clientWidth/v.k;
+      const pin = pins.find(p => p.box && x>=p.box[0] && x<=p.box[2] && y>=p.box[1] && y<=p.box[3])
+        || pins.filter(p => Math.hypot(x-p.x,y-p.y)<r).sort((a,b) => Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0];
+      if (pin) open(pin.row, false);
+    }
   });
+  const expand = APP.querySelector(".atlas-expand");
+  function toggleWide(wide) {
+    window.scrollTo(0,0);
+    APP.classList.toggle("atlas-wide", wide);
+    expand.setAttribute("aria-pressed", String(wide));
+    expand.setAttribute("aria-label", say(wide ? "Close large map" : "Expand map", wide ? "ছোট করো" : "বড় করো"));
+    expand.textContent = wide ? "×" : "⛶";
+    redraw();
+  }
+  if (APP.classList.contains("atlas-wide")) toggleWide(true);
+  if (selected) requestAnimationFrame(() => {
+    if (!canvas.isConnected) return;
+    const top = canvas.getBoundingClientRect().top;
+    const bottom = info.getBoundingClientRect().bottom;
+    const navTop = APP.querySelector(".bnav")?.getBoundingClientRect().top || innerHeight;
+    if (bottom > navTop) window.scrollBy(0, Math.max(0, Math.min(top - 68, bottom-navTop+10)));
+  });
+  expand.onclick = () => toggleWide(!APP.classList.contains("atlas-wide"));
+  const resultButton = row => `<button data-place="${row.key}"><b>${atlasTitle(row)}</b><small>${atlasLayer(row)} · ${row.item[bn ? "en" : "bn"]}</small></button>`;
+  query.oninput = () => {
+    const found = matches(atlasRows, query.value);
+    hits.hidden = !query.value.trim();
+    hits.innerHTML = found.map(resultButton).join("") || `<p>${say("No match. Try a shorter name.", "নামটি ছোট করে আবার খুঁজো।")}</p>`;
+  };
+  query.onfocus = query.oninput;
+  APP.querySelector(".atlas-search").addEventListener("focusout", e => {
+    if (!e.currentTarget.contains(e.relatedTarget) && e.relatedTarget) hits.hidden = true;
+  });
+  query.onkeydown = e => {
+    if (e.key === "Escape") hits.hidden = true;
+    if (e.key === "Enter" && !e.isComposing && !hits.hidden) hits.querySelector("button")?.click();
+  };
+  APP.querySelector(".atlas").addEventListener("click", e => {
+    if (e.target !== query) hits.hidden = true;
+    const place = e.target.closest("[data-place]");
+    if (place) open(atlasByKey.get(place.dataset.place));
+  });
+  function quiz() {
+    const row = shuffle(rows.filter(x => x !== selected))[0];
+    replace("map", { ...atlasParams(row), challenge: true });
+  }
+  const quizButton = physical ? `<button data-atlas-quiz>${say("Quiz me", "কুইজ খেলি")}</button>` : "";
+  if (question) {
+    const choices = shuffle([selected, ...shuffle(rows.filter(x => x !== selected)).slice(0,2)]);
+    info.innerHTML = `<h3>${say("What’s marked with a question mark?", "প্রশ্নচিহ্নটি কোথায়?")}</h3>
+      <div class="atlas-actions">${choices.map((row,i) => `<button data-guess="${i}">${atlasTitle(row)}</button>`).join("")}</div>
+      <button class="atlas-exit">${say("Show me", "দেখাও")}</button>`;
+    info.querySelectorAll("[data-guess]").forEach(b => b.onclick = () => {
+      const correct = choices[+b.dataset.guess] === selected;
+      replace("map", { ...atlasParams(selected), feedback: correct ? "yes" : "no" });
+    });
+    info.querySelector(".atlas-exit").onclick = () => open(selected);
+    return;
+  }
+  if (selected) {
+    const item = selected.item;
+    const detail = !physical;
+    const summary = level === "l" ? lmPlace(item) + " · " + lfact(item) : level === "div" ? item.districts + " " + t("levelDistricts") + " · " + item.rivers.map(r => r[bn ? 1 : 0]).join(", ")
+      : level === "dist" ? name(divIdx[item.div]) + " · " + fmtNum(item.pop) + " " + t("pop")
+      : level === "c" ? cap(item) + " · " + regionBn(item.region) : selected.note[bn ? 1 : 0];
+    const flag = level === "c" ? `<img alt="" src="${flagUrl(item.flagCode)}">` : "";
+    const feedback = params.feedback === "yes" ? say("Correct!", "ঠিক বলেছ!") : params.feedback === "no" ? say("The answer is", "সঠিক উত্তর") : "";
+    info.innerHTML = `<button class="atlas-close" aria-label="${say("Close","বন্ধ করো")}">×</button>
+      <small>${feedback || atlasLayer(selected)}${item.approx ? say(" · approximate course", " · আনুমানিক গতিপথ") : ""}</small>
+      <h3>${flag}${atlasTitle(selected)} <span>${item[bn ? "en" : "bn"]}</span></h3>
+      <p>${summary}</p>
+      <div class="atlas-actions">
+        ${detail ? `<button data-atlas-detail>${t("navExplore")} →</button>` : quizButton}
+        <button data-atlas-say>${t("listen")}</button>
+        <button data-next>${say("Next place", "পরের স্থান")}</button>
+      </div>`;
+    info.querySelector(".atlas-close").onclick = () => replace("map", { kind:scope, level });
+    info.querySelector("[data-atlas-say]").onclick = () => speak(atlasTitle(selected) + (physical ? ". " + summary : ""), _lang);
+    info.querySelector("[data-next]").onclick = () => open(rows[(rows.indexOf(selected)+1)%rows.length]);
+    if (detail) info.querySelector("[data-atlas-detail]").onclick = () => go("detail", { kind: atlasKind(selected), id: selected.id });
+  } else {
+    const hint = points ? say("Tap a marker to explore", "চিহ্নে চাপ দিয়ে দেখো") : t(level === "dist" ? "map.hint.bdd" : scope === "bd" ? "map.hint.bd" : "map.hint.world");
+    info.innerHTML = `<h3>${hint}</h3><div class="atlas-actions">
+      <button data-random>${say("Surprise me", "ঘুরে আসি")}</button>${quizButton}
+      <button data-directory>${say("Browse all", "সব দেখো")} (${rows.length}) ↓</button></div>`;
+    info.querySelector("[data-random]").onclick = () => open(rows[Math.floor(Math.random()*rows.length)]);
+    info.querySelector("[data-directory]").onclick = () => {
+      index.querySelector("details").open = true;
+      index.querySelector("summary").scrollIntoView({ block:"center" });
+    };
+  }
+  if (physical) info.querySelector("[data-atlas-quiz]").onclick = quiz;
+  index.innerHTML = `<details ${physical ? "open" : ""}><summary>${atlasLayer(rows[0])} · ${rows.length}</summary><div></div></details>`;
+  const list = index.querySelector("details");
+  function populate() {
+    if (list.open && !list.querySelector("button")) list.querySelector("div").innerHTML = rows.map(resultButton).join("");
+  }
+  list.ontoggle = populate;
+  populate();
 };
-function infoRow(obj, kind) {
-  if (kind === "bd") {
-    const d = obj;
-    return `<b style="color:var(--green)">${name(d)}</b> · ${fmtNum(d.pop)} ${t("pop").toLowerCase()} · ${t("hq")} ${_lang === "bn" ? d.hqBn : d.hq}`;
-  }
-  if (kind === "bd-d") {
-    const d = obj;
-    return `<b style="color:var(--green)">${dname(d)}</b> · ${t("district")} · ${name(divIdx[d.div])} · ${fmtNum(d.pop)} ${t("pop").toLowerCase()}`;
-  }
-  const c = obj;
-  return `<b style="color:var(--green)">${cname(c)}</b> · ${cap(c)} · ${c.iso3}`;
-}
 
 /* ================= parent zone ================= */
 function screenPin(params) {
@@ -3378,6 +3508,7 @@ document.addEventListener("click", (e) => {
     e.preventDefault();
     const where = nav.getAttribute("data-nav");
     if (where === "parent") { go("pin"); return; }
+    if (where === "detail") return; // detail links already pass kind and id in their own handler
     go(where);
     return;
   }
@@ -3405,12 +3536,9 @@ document.addEventListener("click", (e) => {
     const cur = stack[stack.length - 1].params || {};
     replace("explore", { ...cur, region: act.getAttribute("data-region") });
   } else if (a === "map-kind") {
-    const cur = stack[stack.length - 1].params || {};
-    const kind = act.getAttribute("data-kind");
-    replace("map", { ...cur, kind, level: kind === "bd" ? (cur.level || "div") : undefined });
+    replace("map", { kind: act.dataset.kind });
   } else if (a === "map-level") {
-    const cur = stack[stack.length - 1].params || {};
-    replace("map", { ...cur, level: act.getAttribute("data-level"), kind: "bd" });
+    replace("map", { kind: stack.at(-1).params?.kind || "bd", level: act.dataset.level });
   } else if (a === "explore-fav") {
     const cur = stack[stack.length - 1].params || {};
     replace("explore", { ...cur, fav: !cur.fav });

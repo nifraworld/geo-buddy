@@ -99,6 +99,45 @@ const X = C.__test;
     }
 if (failed) { document.title = "HARNESS-FAIL"; } else {
 
+    if (navigator.serviceWorker) {
+      await navigator.serviceWorker.ready;
+      for (const url of ["/src/atlas.js", "/assets/bd-map-data.js", "/assets/world-map-data.js"]) {
+        const cached = await caches.match(url);
+        ok(cached?.ok, "offline atlas cache " + url);
+      }
+    }
+    // Atlas search crosses layers, language and map scope.
+    X.go("map");
+    const searchAtlas = term => {
+      const input = app.querySelector("#atlas-query");
+      input.value = term;
+      input.dispatchEvent(new Event("input"));
+      app.querySelector("#atlas-hits button").click();
+    };
+    searchAtlas("Tokyo");
+    ok(app.querySelector("#mapinfo h3").textContent.includes("Japan"), "find by capital");
+    const zoom = app.querySelector("canvas")._view.k;
+    app.querySelector("[data-atlas-detail]").click();
+    app.querySelector(".atlas-locate").click();
+    ok(zoom > 1 && app.querySelector("canvas")._view.k === zoom, "preserve map zoom");
+    searchAtlas("পদ্মা");
+    ok(app.querySelector("#mapinfo h3").textContent.includes("Padma"), "Bangla river search");
+    app.querySelector("[data-atlas-quiz]").click();
+    ok(app.querySelectorAll("[data-guess]").length === 3, "three physical geography choices");
+    app.querySelector("[data-guess]").click();
+    ok(app.querySelector("#mapinfo p").textContent.length > 8, "bilingual geography hint");
+    searchAtlas("Taj Mahal");
+    ok(app.querySelector("#mapinfo p").textContent.includes("India"), "world landmark");
+    searchAtlas("Paharpur");
+    ok(app.querySelector("#mapinfo p").textContent.includes("Naogaon"), "Bangladesh landmark");
+    for (const term of ["Pacific Ocean", "Bay of Bengal", "Africa"]) {
+      searchAtlas(term);
+      ok(app.querySelector("#mapinfo h3").textContent.includes(term), term);
+    }
+    app.querySelector(".atlas-expand").click();
+    ok(app.classList.contains("atlas-wide"), "large map");
+    X.render("parent");
+    ok(!app.classList.contains("atlas-wide"), "exit large map");
     // badges & levels
     {
       const p = fresh;

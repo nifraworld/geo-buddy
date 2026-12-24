@@ -1,6 +1,6 @@
 # Geo Buddy — Bangladesh & World Geography for Kids
 
-Current release **v2.5**. The release history below records earlier design choices.
+Current release **v2.6**. The release history below records earlier design choices.
 
 ## Product direction and release policy
 
@@ -10,7 +10,7 @@ Group related work into bounded releases. Run targeted checks during development
 
 - **2.4** Quiz reliability and parental control. Untimed corrections wait for the learner. Replay preserves the round, and practice repeats all missed questions only. Fix timer resets, answer labels, district ambiguity and flag assets. Replace identical HQ clues. Require opt-in for future classroom progress uploads and reset consent on licence changes. Test actual quiz outcomes from the current project path.
 - **2.5** Shipped editable age bands for new and existing profiles. Bagha's river scene introduces three stops per band in English and Bangla. Ages 5-7 get spoken flag prompts with two picture choices, ages 8-10 get division clues, maps and South Asian flags, ages 11-14 get district maps, outlines and borders. Half correct unlocks the next stop. Changing bands keeps previous progress. Age bands are local profile data included in manual backups and omitted from classroom reports. Existing games, Journey and Daily remain available.
-- **2.6** Integrated atlas and map, Bangladesh discovery, physical geography.
+- **2.6** Living Atlas. Bilingual lookup for 406 entries including capitals as country aliases. Tap a place for a summary, listen, open its detail or return to its map position. Separate layers for divisions, districts, Bangladesh rivers, countries, continents, oceans and seas, and landmarks. Untimed map quizzes for 7 rivers, 7 continents, 5 oceans and 3 other bodies of water use local hints and immediate answers. These practice rounds do not affect XP. Uses the bundled projections, river paths and landmark coordinates. Approximate courses are marked. Physical-device acceptance remains open.
 - **2.7** Passport, collectibles and skill-specific mastery.
 - **2.8** Illustrated adventure chapters and optional home district.
 - **2.9** Map puzzles, Where Is Bagha and shared-phone games.

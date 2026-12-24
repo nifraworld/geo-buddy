@@ -252,6 +252,19 @@ assert(T.PACKS.photos.cache.startsWith("gb-pack-") && T.PACKS.audio.cache.starts
   const fs = await import("node:fs");
   const src = fs.readFileSync(new URL("../assets/bd-map-data.js", import.meta.url), "utf8");
   const rivers = JSON.parse(src.split("var BD_RIVERS = ")[1].split(";" + String.fromCharCode(10))[0]);
+  const { catalogue, matches } = await import("../src/atlas.js");
+  const atlas = catalogue(GEO, rivers, globalThis.WORLD_TEXT);
+  assert(atlas.length === 406 && new Set(atlas.map(row => row.key)).size === atlas.length, "unique atlas entries");
+  for (const row of atlas) {
+    for (const term of [row.item.en, row.item.bn]) {
+      assert(matches(atlas, term).includes(row), "atlas lookup " + row.key);
+    }
+    if (!row.point) continue;
+    const [x, y] = row.point;
+    const bd = row.scope === "bd";
+    assert(x >= 0 && y >= 0 && x <= (bd ? 640 : 900) && y <= (bd ? 840 : 460), "atlas pin " + row.key);
+    if (row.type !== "l") assert(row.note?.length === 2 && row.note.every(Boolean), "bilingual clue " + row.key);
+  }
   const names = rivers.map((r) => r.en);
   assert(["Padma", "Jamuna", "Meghna", "Teesta", "Karnaphuli", "Surma"].every((n) => names.includes(n)) && rivers.every((r) => r.bn && r.d && Number.isFinite(r.lx)), "BD rivers present with Bangla names and label anchors");
 }

@@ -48,9 +48,15 @@ try {
   await evalJs(ws, `(() => { try { const k = Object.keys(localStorage).find((x) => /geo/i.test(x)); } catch {} return 1; })()`);
   await evalJs(ws, `new Promise((r) => { const m = document.querySelector("[data-action=picklang][data-lang=en]"); if (m) m.click(); setTimeout(r, 500); })`);
   await evalJs(ws, `new Promise((r) => { const ok = document.querySelector("#nm-ok"); const inp = document.querySelector("#nm-inp, .modal input"); if (inp) inp.value = "Test"; if (ok) ok.click(); setTimeout(r, 500); })`);
+  if (!screens.includes("age")) await evalJs(ws, 'document.querySelector(\'[data-band="8-10"]\')?.click()');
   if (process.env.SHOT_BN) await evalJs(ws, 'document.querySelector("[data-tb=lang]").click()');
   for (const sc of screens) {
     const [name, sub] = sc.split(":");
+    if (name === "atlas") {
+      await evalJs(ws, `import("/src/engine.js").then(({__test:X}) => X.go("map", ${JSON.stringify({
+        rivers:{level:"river"}, ocean:{kind:"world",level:"ocean"}, places:{kind:"world",level:"l"}, dist:{level:"dist"}, world:{kind:"world"}, padma:{level:"river",selected:"river:Padma"}, city:{kind:"world",selected:"c:392"}, quiz:{kind:"world",level:"continent",selected:"continent:Asia",challenge:true}
+      }[sub] || {})}))`);
+    }
     if (name === "home" && sub) await evalJs(ws, `import("/src/engine.js").then(({__test:X}) => { X.profile().ageBand = "${sub}"; X.go("home"); })`);
     const params = name === "map" && sub === "world" ? `{kind:"world"}` : name === "map" && sub === "dist" ? `{kind:"bd", level:"dist"}` : "{}";
     await evalJs(ws, `location.hash = ""; window.__go ? window.__go(${JSON.stringify(name)}, ${params}) : null; 1`);

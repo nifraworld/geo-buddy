@@ -179,9 +179,9 @@ Every option below is free to use commercially and works offline once bundled.
 
 ## 2. Content depth (what the new sources unlock)
 
-- `[idea]` **Continents & oceans** as first-class entities: 7 continents, 5 oceans, with
+- `[partial]` v2.6 atlas layers, location quizzes and hints shipped. Remaining deck and detail pages. **Continents & oceans** as first-class entities: 7 continents, 5 oceans, with
   their own explore pages and a "start here" deck for the youngest children.
-- `[idea]` **Rivers, mountains, deserts** entities with map pins and questions.
+- `[partial]` v2.6 includes seven Bangladesh rivers. **Rivers, mountains, deserts** entities with map pins and questions.
 - `[idea]` **Capitals photos** in the country detail (from 1.4).
 - `[done]` v2.1 **Currency & language** lines in country detail (from 1.5).
 - `[idea]` **National symbols** deck — animal, bird, flower, tree, fruit, sport for
