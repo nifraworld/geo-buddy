@@ -8,7 +8,8 @@ import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 
-const ROOT = new URL("..", import.meta.url).pathname.replace(/^\//, "").replace(/\//g, "\\");
+import { fileURLToPath } from "node:url";
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const PORT = 4173, CDP = 9334;
 const UD = `${process.env.TEMP || "C:\\Windows\\Temp"}\\gb-shot-${randomUUID().slice(0, 8)}`;
@@ -40,15 +41,17 @@ try {
   const target = await (await fetch(`http://127.0.0.1:${CDP}/json/new?${encodeURIComponent(`http://127.0.0.1:${PORT}/`)}`, { method: "PUT" })).json();
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((res, rej) => { ws.addEventListener("open", res); ws.addEventListener("error", rej); });
-  await send(ws, "Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await send(ws, "Emulation.setDeviceMetricsOverride", { width: Number(process.env.SHOT_WIDTH || 390), height: 844, deviceScaleFactor: Number(process.env.SHOT_SCALE || 2), mobile: true });
   await send(ws, "Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: process.env.SHOT_DARK ? "dark" : "light" }] });
   await sleep(1500);
   // a profile so child screens render; the engine keeps the store in localStorage
   await evalJs(ws, `(() => { try { const k = Object.keys(localStorage).find((x) => /geo/i.test(x)); } catch {} return 1; })()`);
   await evalJs(ws, `new Promise((r) => { const m = document.querySelector("[data-action=picklang][data-lang=en]"); if (m) m.click(); setTimeout(r, 500); })`);
   await evalJs(ws, `new Promise((r) => { const ok = document.querySelector("#nm-ok"); const inp = document.querySelector("#nm-inp, .modal input"); if (inp) inp.value = "Test"; if (ok) ok.click(); setTimeout(r, 500); })`);
+  if (process.env.SHOT_BN) await evalJs(ws, 'document.querySelector("[data-tb=lang]").click()');
   for (const sc of screens) {
     const [name, sub] = sc.split(":");
+    if (name === "home" && sub) await evalJs(ws, `import("/src/engine.js").then(({__test:X}) => { X.profile().ageBand = "${sub}"; X.go("home"); })`);
     const params = name === "map" && sub === "world" ? `{kind:"world"}` : name === "map" && sub === "dist" ? `{kind:"bd", level:"dist"}` : "{}";
     await evalJs(ws, `location.hash = ""; window.__go ? window.__go(${JSON.stringify(name)}, ${params}) : null; 1`);
     await evalJs(ws, `new Promise((r) => { const b = document.querySelector('[data-bnav="${name === "detail" ? "explore" : name}"], [data-nav="${name}"]'); if (b) b.click(); setTimeout(r, 300); })`);

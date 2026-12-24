@@ -1,6 +1,7 @@
 // Geo Buddy — the whole app: screens, state, quiz modes, map explorer, parent zone.
 // Loaded as an ES module after geo-data.js / geo-flags.js / *-map-data.js globals.
 
+import { bands, ageLabel, agePicker, expedition, scene } from "./adventure.js";
 import { GEO } from "../geo-data.js";
 import { flagUrl } from "../geo-flags.js";
 
@@ -290,7 +291,7 @@ const L = {
       "d-div": "কোন জেলা {X}-এ আছে?",
       "div-d": "{X} কোন বিভাগে?",
       "wf": "এটি কোন দেশের পতাকা?",
-      "wc": "{X} কোন পতাকা?",
+      "wc": "কোনটি {X}-এর পতাকা?",
       "wh": "{X}-এর রাজধানী কী?",
       "hc": "রাজধানী {X} কোন দেশের?",
       "wn": "{X}-এর সাথে কোন দেশের সীমান্ত আছে?",
@@ -967,8 +968,10 @@ const APP = (() => {
 })();
 
 function render(name, params) {
+  if (name === "home" && !profile()) return replace("who");
+  if (name === "home" && !bands.includes(profile().ageBand)) return replace("age");
   const sub = {
-    welcome: screenWelcome, who: screenWho, home: screenHome,
+    age: screenAge, welcome: screenWelcome, who: screenWho, home: screenHome,
     explore: screenExplore, detail: screenDetail, map: screenMap,
     play: screenPlay, session: screenSession, results: screenResults,
     daily: screenDaily, parent: screenParent, pin: screenPin, about: screenAbout,
@@ -1019,7 +1022,7 @@ function screenWho() {
         <span class="avatar" style="background:${p.avatar.color}">${p.avatar.icon}</span>
         <span class="nm">${p.name}</span>
         <small>${p.stats.correct}/${p.stats.asked} ✓ · 🔥${p.daily.streak}</small>
-        <span class="stars">${Array(3).fill("★").slice(0, 3).join("")}</span>
+        <span class="stars">${bands.includes(p.ageBand) ? ageLabel(p.ageBand, _lang) : ""}</span>
       </button>`).join("")
     : `<div class="empty">${mascot("think", 80)}<p>${t("noProfilesYet")}</p></div>`;
   return html(`
@@ -1032,70 +1035,92 @@ function screenWho() {
 MOUNT.who = (p) => {};
 
 /* ---------- home ---------- */
-function screenHome() {
-  const act = profile();
-  if (!act) { go("who"); return html("<div></div>"); }
-  const streak = act.daily.streak || 0;
-  const doneToday = act.daily.last === todayKey();
-  const greet = doneToday ? t("helloDone") : t("hello");
-  const lv = getLevel(act), xp = getXP(act);
-  const lvStart = (lv - 1) * (lv - 1) * 50, lvEnd = lv * lv * 50;
-  const xpPct = Math.round(((xp - lvStart) / (lvEnd - lvStart)) * 100);
-  if (checkBadges(act).length) save(); // award anything earned since the last quiz ended
-  const nb = nextBadge(act);
-  const sug = suggestPractice(act);
-  const st = areaStats(act);
-  const played = st.d.a + st.z.a + st.c.a > 0;
-  const due = dueCount(act);
-  const tip = !doneToday ? t("tipDaily") : due ? tvar("dueToday", { n: due }) : sug.weak ? t("tipWeak") : t("tipExplore");
-  const mood = !doneToday ? "wow" : streak >= 3 ? "happy" : "think";
-  return html(`
-    <div class="home-hero">
-      <button class="hero-mascot-sm mascot-btn" data-action="bagha-say" aria-label="Bagha">${mascot(mood, 72, "bob")}</button>
-      <div class="hero-txt">
-        <div class="greet">${greet}, ${act.name.split(" ")[0]}! 👋</div>
-        <div class="bubble">${tip}</div>
-        <div class="xp-row"><span class="lv-pill">${t("level")} ${lv}</span><span class="xp-bar"><i style="width:${xpPct}%"></i></span><small>${xp - lvStart}/${lvEnd - lvStart} XP</small></div>
+function screenHome(params = {}) {
+  const p = profile();
+  const bn = _lang === "bn";
+  const listen = bn ? "শুনো" : "Listen";
+  const trip = expedition(p, _lang, params.replayIndex);
+  const young = trip.band === bands[0], older = trip.band === bands[2];
+  const done = p.daily.last === todayKey(), due = dueCount(p);
+  const all = trip.done === trip.stops.length;
+  const start = all ? (bn ? "আবার খেলি" : "Play again") : trip.done ? (bn ? "চালিয়ে যাই" : "Continue") :
+    young ? (bn ? "চলো খেলি" : "Let’s play") : older ? (bn ? "চ্যালেঞ্জ শুরু" : "Start challenge") : (bn ? "অভিযান শুরু" : "Start adventure");
+  const lv = getLevel(p), xp = getXP(p), next = lv * lv * 50;
+  const accuracy = p.stats.asked ? Math.round(100 * p.stats.correct / p.stats.asked) + "%" : "—";
+  if (checkBadges(p).length) save();
+  const badge = nextBadge(p);
+  const greeting = p.name.split(" ")[0].replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+  const stats = `<div class="trip-stats"><span>${t("level")} <b>${lv}</b></span><span>${xp} / ${next} XP</span><span>${bn ? "টানা দিন" : "Streak"} <b>${p.daily.streak || 0}</b></span></div>`;
+  return html(`<section class="basecamp ${young ? "little" : older ? "senior" : "traveller"}">
+    <div class="trip-heading"><h2>${t("hello")}, ${greeting}!</h2>
+      <button data-nav="age">${trip.name} · ${ageLabel(trip.band, _lang)} <span aria-hidden="true">⌄</span></button>
+    </div>
+    ${older ? stats : ""}
+    <article class="trip">
+      ${scene(mascot, "🔊 " + listen)}
+      <div class="trip-body">
+        <div class="trip-meta"><span>${all ? (bn ? "অভিযান শেষ" : "Route complete") : (bn ? "ধাপ " : "Stop ") + (trip.index+1) + " / 3"} · ${trip.count} ${bn ? "প্রশ্ন" : "questions"}</span>
+          <span class="trail" aria-hidden="true">${trip.stops.map((_, i) => `<i class="${i < trip.done ? "visited" : i === trip.index ? "here" : ""}"></i>`).join("")}</span>
+        </div>
+        <h1>${trip.title}</h1>
+        ${all ? `<div class="stop-select">${trip.stops.map((s, i) => `<button data-stop="${i}" aria-label="${s.title}" aria-pressed="${i === trip.index}">${bn ? "ধাপ" : "Stop"} ${i+1}</button>`).join("")}</div>` : ""}
+        <p class="trip-hint">${trip.hint}</p>
+        <button class="btn depart" data-action="depart">${start} <span>→</span></button>
       </div>
-      <div class="streak"><b>🔥${streak}</b><small>${t("streakFlame")}</small></div>
+    </article>
+    <div class="trip-options">
+      <button data-nav="${young ? "map" : "daily"}"><b>${young ? t("navMap") : done ? t("dailyDone") : t("daily")}</b>
+        <span>${young ? (bn ? "বাংলাদেশ ঘুরি" : "See Bangladesh") : done ? "✓" : (bn ? "১০ প্রশ্ন" : "10 questions")}</span></button>
+      <button ${young ? 'data-nav="learn"' : 'data-action="home-practise"'}><b>${young ? t("learn") : bn ? "অনুশীলন" : "Practise"}</b>
+        <span>${young ? (bn ? "কার্ড উল্টাও" : "Flip a card") : older ? (bn ? "সঠিক উত্তর " : "Accuracy ") + accuracy : t(suggestPractice(p).key)}</span></button>
     </div>
-
-    <button class="next-card ${doneToday ? "done" : ""}" data-nav="daily">
-      <span class="nc-ico">${doneToday ? "✅" : "📅"}</span>
-      <span class="nc-txt"><b>${doneToday ? t("dailyDone") : t("daily")}</b><small>${doneToday ? tvar("homeDailyDone", { n: streak }) : t("dailySub")}</small></span>
-      <span class="nc-go">${doneToday ? "" : "▶"}</span>
-    </button>
-
-    <div class="goal-row">
-      ${dueCount(act) ? `<button class="goal act" data-nav="learn"><span class="g-ico">🔁</span><span class="g-txt"><b>${tvar("dueToday", { n: dueCount(act) })}</b><small>${t("learnSub")}</small></span><span class="nc-go">▶</span></button>` : ""}
-      ${nb ? `<div class="goal">
-        <span class="g-ico">${nb.b.icon}</span>
-        <span class="g-txt"><b>${_lang === "bn" ? nb.b.bn : nb.b.en}</b><small>${_lang === "bn" ? nb.b.descBn : nb.b.descEn}</small>
-        <span class="g-bar"><i style="width:${Math.round(nb.r * 100)}%"></i></span></span>
-        <span class="g-num">${nb.cur}/${nb.tot}</span>
-      </div>` : ""}
-      <button class="goal act" data-action="home-practise">
-        <span class="g-ico">${sug.weak ? "💪" : "✨"}</span>
-        <span class="g-txt"><b>${t(sug.weak ? "sugWeak" : played ? "sugNew" : "sugStart")}</b><small>${t(sug.key)}</small></span>
-        <span class="nc-go">▶</span>
-      </button>
-    </div>
-
-    <div class="mode-grid three">
-      <button class="mode-card" data-nav="journey"><div class="em">🗺️</div><div class="tt">${t("navJourney")}</div></button>
-      <button class="mode-card" data-nav="play"><div class="em">🎯</div><div class="tt">${t("play")}</div></button>
-      <button class="mode-card" data-nav="explore"><div class="em">📚</div><div class="tt">${t("explore")}</div></button>
-    </div>
-    <button class="mode-card pin wide" data-nav="parent"><span class="em">🔒</span><span><span class="tt">${t("parentZone")}</span><span class="ds">${t("pinTitle")}</span></span></button>
-    <p class="foot">geobuddy.nifraworld.com · v${GEO.version || ""}</p>`);
+    ${!older ? stats : ""}
+    ${due ? `<button class="trip-link" data-nav="learn">${tvar("dueToday", { n: due })} →</button>` : ""}
+    ${badge ? `<div class="trip-badge">${badge.b.icon} ${bn ? badge.b.descBn : badge.b.descEn} · ${badge.cur}/${badge.tot}</div>` : ""}
+    <footer><button data-nav="parent">${t("parentZone")} →</button><small>Geo Buddy · v${GEO.version}</small></footer>
+  </section>`);
 }
-MOUNT.home = (p) => {
-  // tap Bagha: a little hop and the tip read aloud (a pre-recorded clip when the voice pack has it)
+
+function screenAge() {
+  return html(`<div class="choose-age">${scene(mascot, _lang === "bn" ? "🔊 শুনো" : "🔊 Listen")}${agePicker(_lang, profile()?.ageBand)}</div>`);
+}
+MOUNT.age = () => {
+  APP.querySelectorAll("[data-band]").forEach(btn => btn.addEventListener("click", () => {
+    profile().ageBand = btn.dataset.band;
+    save();
+    stack.length = 0;
+    go("home");
+  }));
+  bindAction(APP, "bagha-say", () => speak(APP.querySelector(".bands h2").textContent, _lang));
+};
+
+function startExpedition(route) {
+  if (!scopeAllowed(route.scope)) return;
+  const little = route.band === bands[0];
+  let questions;
+  if (little) {
+    const flags = countryQuestions("wc");
+    questions = route.ids.map(id => {
+      const q = flags.find(x => x.answerId === id);
+      const answer = q.choices.find(c => c.id === id);
+      const other = q.choices.find(c => c.id !== id);
+      return { ...q, choices: shuffle([answer, other]), listen: true };
+    });
+  } else {
+    questions = buildQuestionList({ ...route, adaptive: true, items: route.ids && new Set(route.ids) });
+  }
+  if (questions.length) startSession({ title: route.title, questions, trip: { band: route.band, index: route.index } });
+}
+
+MOUNT.home = (params = {}) => {
+  const trip = expedition(profile(), _lang, params.replayIndex);
+  APP.querySelectorAll("[data-stop]").forEach(btn => btn.addEventListener("click", () => {
+    replace("home", { replayIndex: Number(btn.dataset.stop) });
+  }));
+  bindAction(APP, "depart", () => startExpedition(trip));
   bindAction(APP, "bagha-say", (e, btn) => {
-    const tip = APP.querySelector(".bubble");
     btn.classList.remove("hop"); void btn.offsetWidth; btn.classList.add("hop");
-    sfx("tap");
-    if (tip) speak(tip.textContent.trim(), _lang);
+    speak(trip.title + ". " + trip.hint, _lang);
   });
   bindAction(APP, "home-practise", () => {
     const sug = suggestPractice(profile());
@@ -2031,6 +2056,15 @@ MOUNT.session = function (conf) {
     let rootEl = APP.querySelector("#q-root");
     if (!rootEl) { rootEl = document.createElement("div"); rootEl.id = "q-root"; APP.appendChild(rootEl); }
     rootEl.innerHTML = inner;
+    rootEl.classList.toggle("picture-round", !!q.listen);
+    if (q.listen) {
+      const read = document.createElement("button");
+      read.className = "trip-link";
+      read.textContent = _lang === "bn" ? "🔊 আবার শুনো" : "🔊 Listen again";
+      read.addEventListener("click", () => speak(q.prompt, _lang));
+      rootEl.querySelector(".q-prompt").after(read);
+      if (D.settings.soundEnabled) speak(q.prompt, _lang);
+    }
     if (q.kind === "shape") drawShape(rootEl.querySelector("[data-shape]"), q.shapeId);
     if (q.kind === "map") mountMapQuestion(s, q);
     else if (q.kind === "type") mountTypeQuestion(s, q);
@@ -2347,6 +2381,15 @@ function finish() {
   }
   if (total && result.wrong.length === total) speak(t("wrong"), _lang);
   p.lastPlayed = todayKey();
+  if (s.conf.trip) {
+    const { band, index } = s.conf.trip;
+    p.expeditions ??= {};
+    if (pct >= 50) p.expeditions[band] = Math.max(p.expeditions[band] || 0, index + 1);
+    result.tripMessage = pct < 50
+      ? (_lang === "bn" ? "পরের ধাপে যেতে অন্তত অর্ধেক উত্তর সঠিক হতে হবে।" : "Get half right to open the next stop.")
+      : index === 2 ? (_lang === "bn" ? "তিনটি ধাপই শেষ!" : "All three stops complete!")
+        : (_lang === "bn" ? "পরের ধাপ খুলেছে!" : "Next stop unlocked!");
+  }
   if (s.conf.nodeId) { if (!p.journey) p.journey = {}; p.journey[s.conf.nodeId] = Math.max(p.journey[s.conf.nodeId] || 0, pct); result.nodeId = s.conf.nodeId; }
   save();
   pushProgress(false);
@@ -2410,12 +2453,13 @@ function screenResults(params) {
         <div class="xp-row"><span class="lv-pill">${t("level")} ${lv}</span><span class="xp-bar" data-xp-from="${pctFrom}" data-xp-to="${pctTo}"><i style="width:${pctFrom}%"></i></span><small class="xp-gain">${gained ? tvar("xpGained", { n: gained }) : ""}</small></div>
       </div>
       ${r.daily ? `<div class="streak-pill">🔥 ${p.daily.streak} ${t("streakFlame")}</div>` : ""}
+      ${r.tripMessage ? `<p class="trip-message">${r.tripMessage}</p>` : ""}
       ${rightHTML}
       ${wrongHTML}
       <div class="btn-row" style="margin-top:16px">
         ${r.nodeId ? `<button class="btn btn-sun" data-nav="journey">🗺️ ${t("navJourney")}</button>` : ""}
         <button class="btn btn-primary" data-action="${retryAction}">🔁 ${t("again")}</button>
-        <button class="btn btn-paper" data-nav="home">🏠 ${t("home")}</button>
+        <button class="btn btn-paper" data-nav="home">🏠 ${r.tripMessage && r.pct >= 50 ? (_lang === "bn" ? "অভিযানে ফিরি" : "Back to adventure") : t("home")}</button>
         ${shareBtn}
       </div>
     </div>`);
@@ -3426,7 +3470,7 @@ function openNameModal() {
     dlg.remove();
     go("home");
   });
-  dlg.addEventListener("keydown", (e) => { if (e.key === "Enter") dlg.querySelector("#nm-ok").click(); });
+  dlg.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === inp) dlg.querySelector("#nm-ok").click(); });
   dlg.addEventListener("click", (e) => { if (e.target.classList.contains("modal-bg")) dlg.querySelector("[data-close]").click(); });
 }
 // bottom nav: jump straight there (fresh stack so back always lands on Home)

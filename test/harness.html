@@ -34,6 +34,41 @@ const X = C.__test;
     X.newProfile("t");
     ok(X.profile(), "profile missing");
 
+    const fresh = structuredClone(X.profile());
+    const app = document.querySelector("#app");
+    X.profile().name = "Ayaan";
+    X.profile().journey = { "div:": 80 };
+    X.go("home");
+    ok(app.querySelectorAll("[data-band]").length === 3, "existing profiles choose a band once");
+    for (const band of ["5-7", "11-14", "8-10"]) {
+      app.querySelector('[data-band="' + band + '"]').click();
+      ok(X.profile().ageBand === band && X.profile().journey["div:"] === 80, "age preserves progress");
+      app.querySelector('[data-action="depart"]').click();
+      const target = { "5-7": ".picture-round .choice", "8-10": ".choice", "11-14": "[data-mapcanvas]" };
+      ok(app.querySelectorAll(target[band]).length === (band === "5-7" ? 2 : band === "8-10" ? 4 : 1), "age-specific route " + band);
+      X.go("home");
+      if (band !== "8-10") app.querySelector('[data-nav="age"]').click();
+    }
+    // Use the known three flags to play through an actual stop.
+    X.go("age");
+    app.querySelector('[data-band="5-7"]').click();
+    app.querySelector('[data-action="depart"]').click();
+    for (const id of ["050", "356", "392"]) {
+      app.querySelector('[data-choice="' + id + '"]').click();
+      await new Promise(resolve => setTimeout(resolve, 1100));
+    }
+    ok(X.profile().badges["first-play"], "first completed stop awards first play");
+    ok(X.profile().expeditions["5-7"] === 1, "first stop complete");
+    X.go("home");
+    ok(app.querySelector(".trip h1").textContent === "Across the sea", "next stop unlocked");
+    X.profile().expeditions["5-7"] = 3;
+    X.go("home");
+    app.querySelector('[data-stop="2"]').click();
+    app.querySelector('[data-action="depart"]').click();
+    ok(app.querySelector('[data-choice="586"]'), "completed stops can be replayed");
+    X.go("age");
+    app.querySelector('[data-band="8-10"]').click();
+    ok(X.profile().expeditions["5-7"] === 3 && !X.profile().expeditions["8-10"], "independent progress");
     const screens = [
       () => X.go("welcome"),
       () => { X.go("home"); ok(/Play|play/.test(document.querySelector("#app").innerHTML), "home"); },
@@ -66,7 +101,7 @@ if (failed) { document.title = "HARNESS-FAIL"; } else {
 
     // badges & levels
     {
-      const p = X.profile();
+      const p = fresh;
       ok(X.getLevel(p) === 1, "fresh level 1");
       p.stats.asked = 1; p.stats.correct = 30; p.daily.streak = 7;
       const won = X.checkBadges(p);

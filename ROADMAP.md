@@ -1,6 +1,6 @@
 # Geo Buddy — Bangladesh & World Geography for Kids
 
-Current release **v2.4**. The release history below records earlier design choices.
+Current release **v2.5**. The release history below records earlier design choices.
 
 ## Product direction and release policy
 
@@ -9,7 +9,7 @@ Build the bilingual Bagha adventure for ages 5-14 first, retaining the existing 
 Group related work into bounded releases. Run targeted checks during development and the full release checks once ready. Increment the minor version for each published update, rolling 2.9 to 3.0. Use a zero patch in package metadata. Push verified updates to origin/master and check the public build. Keep sale terms unchanged unless explicitly directed.
 
 - **2.4** Quiz reliability and parental control. Untimed corrections wait for the learner. Replay preserves the round, and practice repeats all missed questions only. Fix timer resets, answer labels, district ambiguity and flag assets. Replace identical HQ clues. Require opt-in for future classroom progress uploads and reset consent on licence changes. Test actual quiz outcomes from the current project path.
-- **2.5** Age-based onboarding, distinct child home screens and Bagha's visual identity.
+- **2.5** Shipped editable age bands for new and existing profiles. Bagha's river scene introduces three stops per band in English and Bangla. Ages 5-7 get spoken flag prompts with two picture choices, ages 8-10 get division clues, maps and South Asian flags, ages 11-14 get district maps, outlines and borders. Half correct unlocks the next stop. Changing bands keeps previous progress. Age bands are local profile data included in manual backups and omitted from classroom reports. Existing games, Journey and Daily remain available.
 - **2.6** Integrated atlas and map, Bangladesh discovery, physical geography.
 - **2.7** Passport, collectibles and skill-specific mastery.
 - **2.8** Illustrated adventure chapters and optional home district.

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#72ced8"/><stop offset="1" stop-color="#fff1b6"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#9ee4cc"/><stop offset="1" stop-color="#1f9b99"/></linearGradient>
+ <g id="palm"><path d="M-4 0Q4-45-12-94Q9-63 5 0" fill="#593c2b"/>
+ <path d="M-11-94Q-49-115-64-80Q-44-93-34-88L-30-94L-30-88L-12-93Q-54-76-43-48Q-31-67-26-67L-27-74L-22-70L-11-92Q-13-64 8-56L7-74L1-76L6-79L-9-93Q16-89 31-68Q36-99-8-97Q4-106 30-112Q5-129-12-99Q-44-137-57-115L-35-111L-32-116L-31-110Z" fill="#175b48"/></g>
+ <g id="hut"><path fill="#fff1bd" d="M0 0V-28L19-44L38-28V0"/><path fill="#b26938" d="M38 0V-28H79V0"/><path fill="#ac4228" d="M-7-24L16-48H63L85-24H35L17-40L2-24"/><path fill="#593828" d="M14 0V-21H25V0M50-16H65V-8H50Z"/></g>
+ <g id="flower"><path d="M-36 0Q-23-8 14-4L6 0L29-2Q39 6-12 6Z" fill="#116957"/><path d="M0 1Q-16 0-21-16L-9-12L0-28L10-12L21-16Q17 1 0 1" fill="#ffadc0"/><path d="M0 1Q-7-6-1-18Q5-8 0 1" fill="#fff4d8"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H720V200H0Z"/>
+<circle cx="527" cy="85" r="56" fill="#ffefab"/><circle cx="527" cy="85" r="44" fill="#ffd266"/>
+<path fill="#fffbe4" opacity=".87" d="M-35 74Q-5 51 53 54Q92-18 148 46Q181 33 208 63L259 74ZM419 114Q469 90 513 97Q534 66 565 87Q615 14 671 71L740 65V114Z"/>
+<g fill="none" stroke="#215951" stroke-width="4" stroke-linecap="round"><path d="M223 38q17-1 23 12q4-15 24-18M173 92q13 1 18 10q4-10 17-13M411 44q13 0 18 9q3-10 15-12"/></g>
+<path fill="#79b798" d="M0 135Q136 81 241 145Q360 57 489 150Q599 64 720 121V208H0"/>
+<path fill="#408971" d="M0 113Q77 76 169 145T365 147T562 135T720 104V204H0"/>
+<path fill="#86b84e" d="M0 171Q166 125 330 187Q566 122 720 172V215H0"/>
+<path fill="url(#water)" d="M0 181H720V330H0Z"/>
+<path fill="#247554" d="M0 114Q35 91 71 130Q122 100 143 150Q218 120 258 193H0M474 189Q512 117 553 144Q592 90 637 131Q666 83 720 117V190"/>
+<use href="#hut" transform="translate(53 180) scale(1.32)"/><use href="#hut" transform="translate(157 180) scale(.8)"/>
+<use href="#palm" transform="translate(38 187) scale(1.4)"/><use href="#palm" transform="translate(188 173) scale(.72)"/>
+<use href="#palm" transform="translate(609 179) scale(.97)"/><use href="#palm" transform="translate(660 183) scale(-1.54 1.54)"/>
+<path fill="#bad755" d="M0 178Q158 161 275 194H0M469 191Q540 155 720 176V192"/>
+<path fill="#154f45" d="M0 192L272 194L101 208L0 222ZM467 191L720 190V219L602 206Z"/>
+<g stroke="#dcffe4" stroke-linecap="round" stroke-width="4" opacity=".7"><path d="M45 230h60m24-11h52m-89 35h68m-18 37h72m319-67h108m-97 23h48m-91 31h68m-80 25h46M274 301h150"/></g>
+<ellipse cx="356" cy="264" rx="148" ry="15" fill="#106f6d" opacity=".65"/>
+<!-- Bagha's wooden riverboat -->
+<path fill="#5c3022" d="M178 192Q320 258 536 179Q499 245 431 260H275Q215 248 178 192"/>
+<path fill="#bd5528" d="M189 204Q344 259 523 194L506 216Q337 269 202 222Z"/>
+<path fill="#ffd074" d="M178 187Q323 249 536 174L533 185Q322 261 180 198Z"/>
+<path fill="#60361e" d="M464 199V83H470V198Z"/><path fill="#06664b" d="M468 81Q510 60 549 84V128Q509 104 468 125Z"/><circle cx="504" cy="95" r="15" fill="#f44737"/>
+<path fill="#da9434" d="M236 222Q233 157 268 150H324V230Z"/>
+<path fill="#f8a03b" d="M291 222Q293 157 349 149Q397 144 414 220Z"/><path fill="#fff0d1" d="M319 220Q323 176 349 175Q384 174 388 219Z"/>
+<path fill="#da4230" d="M306 157L397 146L365 193L340 173L307 186Z"/>
+<path fill="#ffad47" stroke="#ad5824" stroke-width="3" d="M281 228Q277 202 304 204T323 234Q298 247 281 228M389 221Q386 195 411 196T432 222Q413 239 389 221"/>
+<use href="#flower" transform="translate(93 307) scale(1.65)"/><use href="#flower" transform="translate(33 264) scale(.85)"/><use href="#flower" transform="translate(620 275)"/>
+<path fill="#10594e" d="M0 330V243Q34 272 39 323Q40 299 60 290L52 330M720 330V220Q698 248 693 292Q694 263 671 247L677 316Q618 292 577 330Z"/>
+</svg>
