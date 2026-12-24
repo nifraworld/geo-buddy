@@ -50,6 +50,7 @@ const precacheFiles = [
   "/src/engine.js",
   "/src/adventure.js",
   "/src/atlas.js",
+  "/src/journey.js",
   "/assets/river.svg",
   "/geo-data.js",
   "/geo-flags.js",

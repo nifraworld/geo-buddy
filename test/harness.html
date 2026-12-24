@@ -106,6 +106,27 @@ if (failed) { document.title = "HARNESS-FAIL"; } else {
         ok(cached?.ok, "offline atlas cache " + url);
       }
     }
+    X.go("journey");
+    const town = app.querySelector("#hometown");
+    town.value = "sylhet";
+    town.dispatchEvent(new Event("change"));
+    ok(app.querySelector(".trip-hint").textContent.includes("Sylhet"), "home district story");
+    app.querySelector("[data-mission]").click();
+    ok(app.querySelector(".q-prompt").textContent.includes("Sylhet"), "first local question");
+    X.go("journey");
+    app.querySelector('[data-chapter="2"]').click();
+    app.querySelector("[data-mission]").click();
+    ok(app.querySelectorAll(".choice").length === 4, "postcard mission");
+    ok(X.profile().journey["div:"] === 80, "legacy stars stay intact");
+    X.go("journey", {chapter:2});
+    const sample = X.missionQuestions(X.profile(),X.chapterRoute(X.profile(),{chapter:2}).active).slice(0,3);
+    X.startSession({questions:sample,nodeId:"lm:bd",mission:2});
+    for (const q of sample) {
+      app.querySelector('[data-choice="'+q.answerId+'"]').click();
+      await new Promise(resolve=>setTimeout(resolve,1100));
+    }
+    app.querySelector("[data-route-return]").click();
+    ok(app.querySelector('[data-stop-id="lm:world"]').getAttribute("aria-pressed")==="true" && X.profile().journey["lm:bd"]===100, "continue after mission");
     // Atlas search crosses layers, language and map scope.
     X.go("map");
     const searchAtlas = term => {

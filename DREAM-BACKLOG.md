@@ -23,7 +23,8 @@ locked/paid phone is confirmed first.
   `npm run audio` makes the 459 clips and the "Bangla voice" pack appears in Parent Zone.
   Free tier covers it (~7,000 characters). Pipeline shipped in v2.2, waiting since 18 Sep 2026.
 - [ ] **Phone check of the district map** (label density, tint contrast) — pending since v1.3.
-- [ ] **`locked: true` in `sale.json`** when the free period should end.
+- [ ] **`locked: true` in `sale.json`** when the free period should end. Selling work is deferred
+  (owner, 24 Dec 2026), so do not ask about this at each release.
 
 ---
 
@@ -153,6 +154,9 @@ Every option below is free to use commercially and works offline once bundled.
   ≈ 270 clips × ~1.5 s ≈ 1.5 MB as Opus/OGG — allowed for commercial use; (b) a
   native speaker recording (better warmth, one weekend). Fall back to TTS when a clip
   is missing.
+- `[idea]` **Better Bangla voice, step by step** — Google TTS is the voice for now (owner,
+  24 Dec 2026). Later, replace clips gradually with better recordings, starting with the
+  phrases ages 5-7 hear most.
 - `[idea]` **English name audio** the same way (optional; English TTS is fine).
 - `[idea]` **Anthem snippets** — *no*: most anthem recordings are copyrighted even when
   the composition is PD. Keep out.

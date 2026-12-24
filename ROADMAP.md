@@ -1,6 +1,6 @@
 # Geo Buddy — Bangladesh & World Geography for Kids
 
-Current release **v2.7**. The release history below records earlier design choices.
+Current release **v2.8**. The release history below records earlier design choices.
 
 ## Product direction and release policy
 
@@ -12,9 +12,13 @@ Group related work into bounded releases. Run targeted checks during development
 - **2.5** Shipped editable age bands for new and existing profiles. Bagha's river scene introduces three stops per band in English and Bangla. Ages 5-7 get spoken flag prompts with two picture choices, ages 8-10 get division clues, maps and South Asian flags, ages 11-14 get district maps, outlines and borders. Half correct unlocks the next stop. Changing bands keeps previous progress. Age bands are local profile data included in manual backups and omitted from classroom reports. Existing games, Journey and Daily remain available.
 - **2.6** Living Atlas. Bilingual lookup for 406 entries including capitals as country aliases. Tap a place for a summary, listen, open its detail or return to its map position. Separate layers for divisions, districts, Bangladesh rivers, countries, continents, oceans and seas, and landmarks. Untimed map quizzes for 7 rivers, 7 continents, 5 oceans and 3 other bodies of water use local hints and immediate answers. These practice rounds do not affect XP. Uses the bundled projections, river paths and landmark coordinates. Approximate courses are marked. Physical-device acceptance remains open.
 - **2.7** My Passport records detail visits and correct answers. Earlier successful answers count towards stamps. Four souvenir goals, per-place skill breakdowns and separate recall intervals for each quiz type. Three consecutive correct answers earn a skill seal until a miss. New skill history starts with v2.7.
-- **2.8** Illustrated adventure chapters and optional home district.
-- **2.9** Map puzzles, Where Is Bagha and shared-phone games.
-- **3.0** Family reporting, worksheets and distribution readiness.
+- **2.8** Bagha’s adventures. Three illustrated chapters with open access to 16 stops and the existing star records. Age-based delivery, balloon and postcard missions. An optional home district starts the local route and study deck. Stored in the profile and manual backups, omitted from classroom reports.
+- **2.9** Bangla voice, privacy and phone QA. Publish the Google TTS Bangla clips (needs `GOOGLE_TTS_KEY` from the owner), a privacy notice, deletion controls for progress held on the server, and fixes from testing on real phones.
+- **3.0** Map puzzles, Where Is Bagha and shared-phone games.
+- **3.1** Family reporting and worksheets.
+- **3.2** Play Store distribution.
+
+Order agreed with the owner on 24 December 2026. Google TTS is the Bangla voice for now. Improve it gradually in later releases, for example by replacing clips with better recordings. Further work on selling is deferred until later; `sale.json` stays as it is.
 
 Track privacy notice and deletion controls, phone QA, Bangla voice review, offline media resilience and country classification as open work. Address them as dependencies allow before expanding distribution.
 

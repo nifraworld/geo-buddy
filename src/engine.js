@@ -1,6 +1,7 @@
 // Geo Buddy — the whole app: screens, state, quiz modes, map explorer, parent zone.
 // Loaded as an ES module after geo-data.js / geo-flags.js / *-map-data.js globals.
 
+import { panorama } from "./journey.js";
 import { catalogue, matches, layers, atlasParams, atlasKind } from "./atlas.js";
 import { bands, ageLabel, agePicker, expedition, scene } from "./adventure.js";
 import { GEO } from "../geo-data.js";
@@ -139,6 +140,7 @@ const L = {
     noResults: "Nothing found", subRegion: "Sub-region", neighbors: "Neighbours",
     capital: "Capital", flag: "Flag",
     qtypes: {
+      "lm-clue": "Postcard clues",
       "bd-hq": "Two district clues", "bd-fact": "Division from fact", "bd-find": "Find division on map",
       "d-div": "Division → District", "div-d": "District → Division", "d-find": "Find district on map",
       "wf": "Flag → Country", "wc": "Country → Flag", "wh": "Country → Capital", "hc": "Capital → Country",
@@ -280,6 +282,7 @@ const L = {
     noResults: "কিছু পাওয়া যায়নি", subRegion: "উপ-অঞ্চল", neighbors: "প্রতিবেশী",
     capital: "রাজধানী", flag: "পতাকা",
     qtypes: {
+      "lm-clue": "পোস্টকার্ডের সূত্র",
       "bd-hq": "দুই জেলা থেকে বিভাগ", "bd-fact": "তথ্য থেকে বিভাগ", "bd-find": "মানচিত্রে বিভাগ খুঁজো",
       "d-div": "বিভাগ → জেলা", "div-d": "জেলা → বিভাগ", "d-find": "মানচিত্রে জেলা খুঁজো",
       "wf": "পতাকা → দেশ", "wc": "দেশ → পতাকা", "wh": "দেশ → রাজধানী", "hc": "রাজধানী → দেশ",
@@ -1653,33 +1656,103 @@ function journeyNodes() {
   return nodes;
 }
 function nodeStars(p, id) { const pct = (p.journey || {})[id]; return pct == null ? 0 : pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0; }
-function screenJourney() {
-  const p = profile();
-  const nodes = journeyNodes();
-  let unlocked = true;
-  const rows = nodes.map((n, i) => {
-    const st = nodeStars(p, n.id);
-    const open = unlocked;
-    const done = st >= 1;
-    unlocked = done; // next node opens once this one has a star
-    const side = i % 2 ? "r" : "l";
-    return `<div class="jn ${side} ${open ? "" : "locked"} ${st === 3 ? "gold" : ""}">
-      <button class="jn-btn" data-action="jn" data-kind="${n.kind}" data-key="${n.key}" ${open ? "" : "disabled"} style="--c:${n.color}">
-        <span class="jn-ico">${open ? n.icon : "🔒"}</span>
-      </button>
-      <div class="jn-txt"><b>${n.label}</b><span class="stars">${"★".repeat(st)}${"☆".repeat(3 - st)}</span></div>
-    </div>`;
-  }).join("");
-  const total = nodes.reduce((sum, n) => sum + nodeStars(p, n.id), 0);
-  return html(`
-    <div class="journey-head">${mascot(total ? "happy" : "wow", 64)}<div><b>${t("navJourney")}</b><small>${tvar("journeyStars", { n: total, total: nodes.length * 3 })}</small><div class="g-bar"><i style="width:${Math.round(total / (nodes.length * 3) * 100)}%"></i></div></div></div>
-    <p class="ds" style="margin:6px 4px 0">${t("journeyHint")}</p>
-    <div class="journey">${rows}</div>`);
+function chapterRoute(p, params) {
+  const nodes = journeyNodes(), home = distIdx[p.homeDistrict];
+  const local = nodes.filter(n => n.kind === "div" || n.kind === "dist");
+  if (home) local.unshift(local.splice(local.findIndex(n => n.key === home.div), 1)[0]);
+  const chapters = [local, nodes.filter(n => n.kind === "region"), nodes.filter(n => n.kind === "lm")];
+  const first = chapters.findIndex(group => group.some(n => !nodeStars(p,n.id)));
+  const chapter = params.chapter ?? (first < 0 ? 0 : first);
+  const stops = chapters[chapter];
+  const active = stops.find(n => n.id === params.stop) || stops.find(n => !nodeStars(p,n.id)) || stops[0];
+  return { nodes, home, chapter, stops, active };
 }
-MOUNT.journey = () => {
-  bindAction(APP, "jn", (e, btn) => go("cards", { kind: btn.getAttribute("data-kind"), key: btn.getAttribute("data-key") || "", i: 0 }));
-  const first = APP.querySelector(".jn:not(.locked):not(.gold)");
-  if (first) setTimeout(() => first.scrollIntoView({ block: "center", behavior: "smooth" }), 250);
+function screenJourney(params = {}) {
+  const p = profile(), tr = passportText;
+  const { nodes, home, chapter, stops, active } = chapterRoute(p, params);
+  const total = nodes.reduce((sum,n) => sum + nodeStars(p,n.id),0);
+  const score = n => "★".repeat(nodeStars(p,n.id)) + "☆".repeat(3-nodeStars(p,n.id));
+  const homeStop = home && active.key === home.div;
+  const story = chapter === 0 ? (homeStop
+    ? tr(`Bagha’s first letter is for ${dname(home)}. Find your district, then help him deliver the rest.`,`বাঘার প্রথম চিঠি ${dname(home)} জেলার জন্য। নিজের জেলা খুঁজে বাকি চিঠিগুলো পৌঁছে দাও।`)
+    : tr("Bagha has a boat full of letters. Help him find the right stops along the way.", "বাঘার নৌকাভর্তি চিঠি। ঠিক জায়গায় চিঠিগুলো পৌঁছে দিতে সাহায্য করো।"))
+    : chapter === 1 ? tr("The wind mixed up Bagha’s travel cards. Match the flags and places before the balloon lands.", "বাতাসে বাঘার কার্ডগুলো এলোমেলো হয়ে গেছে। বেলুন নামার আগেই পতাকা আর দেশ মিলিয়ে দাও।")
+    : tr("Bagha’s postcards have lost their addresses. Read each clue and find where to send it.", "বাঘার পোস্টকার্ডের ঠিকানা মুছে গেছে। সূত্র পড়ে ঠিকানা খুঁজে দাও।");
+  return html(`<section class="chapters">
+    <header><h2>${tr("Bagha’s adventures","বাঘার অভিযান")}</h2><b>★ ${total} / ${nodes.length*3}</b></header>
+    <div class="chapter-tabs">${[tr("Bangladesh","বাংলাদেশ"),tr("World","বিশ্ব"),tr("Wonders","বিস্ময়")].map((s,i)=>`<button data-chapter="${i}" aria-pressed="${i===chapter}">${s}</button>`).join("")}</div>
+    <article class="trip">
+      ${panorama(chapter,mascot)}
+      <div class="trip-body">
+        <div class="trip-meta">${tr("Stop","ধাপ")} ${stops.indexOf(active)+1} / ${stops.length} <span>${score(active)}</span></div>
+        <h1>${active.label}</h1>
+        <p class="trip-hint">${story}</p>
+        <button class="btn depart" data-mission>${tr("Start mission","অভিযান শুরু")} →</button>
+        <div class="mission-tools"><button data-study>${t("learn")}</button><button data-story>🔊 ${t("listen")}</button></div>
+      </div>
+    </article>
+    ${chapter ? "" : `<label class="local-choice">${tr("Home district (optional)","নিজের জেলা (ঐচ্ছিক)")}
+      <select id="hometown"><option value="">${tr("No preference","নির্বাচন করিনি")}</option>
+      ${DISTS.slice().sort((a,b)=>dname(a).localeCompare(dname(b),_lang)).map(d=>`<option value="${d.id}" ${d===home?"selected":""}>${dname(d)}</option>`).join("")}</select>
+    </label>`}
+    <h3>${tr("Choose any stop","যেকোনো ধাপ বেছে নাও")}</h3>
+    <div class="stop-list">${stops.map((n,i)=>`<button data-stop-id="${n.id}" aria-pressed="${active===n}"><i>${i+1}</i>${n.label}<span>${score(n)}</span></button>`).join("")}</div>
+  </section>`);
+}
+function missionQuestions(p, node) {
+  const little = p.ageBand === "5-7";
+  const count = little ? 3 : p.ageBand === "11-14" ? 8 : 5;
+  let qs;
+  if (node.kind === "lm") {
+    const pool = LANDMARKS.filter(l=>l.scope === node.key);
+    qs = shuffle(pool).slice(0,count).map(l => {
+      const bd = node.key === "bd", place = bd ? divIdx[l.div] : ctryIdx[l.country];
+      return {type:"lm-clue", kind:"text", lmId:l.id, itemId:l.id, answerId:place.id,
+        prompt: lname(l) + " · " + lfact(l) + " " + passportText(bd ? "Which division?" : "Which country?",bd ? "কোন বিভাগ?" : "কোন দেশ?"),
+        choices: fillChoices(bd ? DIVS : CTRY, place, bd ? name : cname)};
+    });
+  } else {
+    const deck = deckFor(node.kind,node.key);
+    const types = node.kind === "region" ? (little ? ["wc"] : ["wf","wh","world-find"]) :
+      node.kind === "div" ? ["bd-hq","bd-find"] : ["d-find","div-d"];
+    qs = buildQuestionList({scope:deck.scope,types,count,adaptive:true,items:new Set(deck.items.map(x=>x.id))});
+    const home = distIdx[p.homeDistrict];
+    if (node.kind === "dist" && home && home.div === node.key) {
+      const first = distQuestions("d-find").find(q=>q.answerId===home.id);
+      qs = [first,...qs.filter(q=>(q.itemId||q.answerId)!==home.id)].slice(0,count);
+    }
+  }
+  if (little) for (const q of qs) {
+    q.listen = true;
+    if (q.choices) q.choices = shuffle([q.choices.find(c=>c.id===q.answerId), q.choices.find(c=>c.id!==q.answerId)]);
+  }
+  return qs;
+}
+MOUNT.journey = (params = {}) => {
+  const p = profile();
+  const {active,chapter} = chapterRoute(p,params);
+  APP.querySelectorAll("[data-chapter]").forEach(b=>b.onclick=()=>replace("journey",{chapter:+b.dataset.chapter}));
+  APP.querySelectorAll("[data-stop-id]").forEach(b=>b.onclick=()=>replace("journey",{chapter,stop:b.dataset.stopId}));
+  const select = APP.querySelector("#hometown");
+  if (select) select.onchange = () => {
+    const home = distIdx[select.value];
+    if (home) p.homeDistrict = home.id;
+    else delete p.homeDistrict;
+    save();
+    replace("journey",{chapter:0,stop:home ? "dist:"+home.div : "div:"});
+  };
+  APP.querySelector("[data-study]").onclick = () => {
+    const items = deckFor(active.kind,active.key).items;
+    const i = active.kind === "dist" ? Math.max(0,items.findIndex(x=>x.id===p.homeDistrict)) : 0;
+    go("cards",{kind:active.kind,key:active.key,i});
+  };
+  APP.querySelector("[data-story]").onclick = () => speak(active.label + ". " + APP.querySelector(".trip-hint").textContent,_lang);
+  APP.querySelector("[data-mission]").onclick = () => {
+    const scope = active.kind === "region" || active.key === "world" ? "world" : "bd";
+    if (!scopeAllowed(scope)) return;
+    const questions = missionQuestions(p,active);
+    if (questions.length) startSession({title:active.label,questions,nodeId:active.id,mission:chapter});
+  };
 };
 
 /* ---------- learn mode: flip-card decks ---------- */
@@ -2554,7 +2627,7 @@ function screenResults(params) {
       ${rightHTML}
       ${wrongHTML}
       <div class="btn-row" style="margin-top:16px">
-        ${r.nodeId ? `<button class="btn btn-sun" data-nav="journey">🗺️ ${t("navJourney")}</button>` : ""}
+        ${r.replay?.mission != null ? `<button class="btn btn-sun" data-route-return>${r.pct>=50 ? passportText("Continue journey","যাত্রা চালিয়ে যাও") : t("navJourney")} →</button>` : r.nodeId ? `<button class="btn btn-sun" data-nav="journey">🗺️ ${t("navJourney")}</button>` : ""}
         <button class="btn btn-primary" data-action="${retryAction}">🔁 ${t("again")}</button>
         <button class="btn btn-paper" data-nav="home">🏠 ${r.tripMessage && r.pct >= 50 ? (_lang === "bn" ? "অভিযানে ফিরি" : "Back to adventure") : t("home")}</button>
         ${shareBtn}
@@ -2562,6 +2635,16 @@ function screenResults(params) {
     </div>`);
 }
 MOUNT.results = (params) => {
+  const resume = APP.querySelector("[data-route-return]");
+  if (resume) resume.onclick = () => {
+    const chapter = params.replay.mission;
+    const {stops} = chapterRoute(profile(), {chapter});
+    const index = stops.findIndex(n=>n.id===params.nodeId);
+    const next = stops.slice(index+1).concat(stops.slice(0,index)).find(n=>!nodeStars(profile(),n.id));
+    const dest = params.pct < 50 ? {chapter,stop:params.nodeId} : next ? {chapter,stop:next.id} : {chapter:(chapter+1)%3};
+    stack.pop();
+    replace("journey",dest);
+  };
   // animate the XP bar from where the session started to where it ended
   const bar = APP.querySelector(".xp-bar[data-xp-to]");
   if (bar) requestAnimationFrame(() => setTimeout(() => { bar.firstElementChild.style.width = bar.getAttribute("data-xp-to") + "%"; }, 600));
@@ -3752,4 +3835,4 @@ function boot() {
 boot();
 
 // exported only for the build smoke test (scripts/smoke.mjs); harmless in the browser
-export const __test = { bumpAndStars, passportPlaces, LANDMARKS, landmarkQuestions, lmPlace, PACKS, photoSrc, audioFile, installPack, removePack, drawShape, makeMapModel, EXTRAS, mascot, journeyNodes, nodeStars, childSummary, sale, refreshSale, lockMark, typedMatches, normAnswer, bumpItem, srsWeight, dueCount, deckFor, entTypeOf, buildDailyQuestions, buildQuestionList, divQuestions, distQuestions, countryQuestions, fillChoices, shuffle, GEO, D, profile, t, _lang: () => _lang, go, render, back, newProfile, startSession, answerSession, SETUP, APP, boot, isFav: (type, id) => isFav(profile(), type, id), toggleFav: (type, id) => toggleFav(profile(), type, id), getLevel, getXP, BADGES, checkBadges, licence, licenceLabel, hasScope, deviceId, activateLicence, refreshLicence, clearLicence, LICENCE_SCOPES, APP_LOCKED, isLocked: () => APP_LOCKED, setLocked: (v) => { APP_LOCKED = !!v; } };
+export const __test = { missionQuestions, chapterRoute, bumpAndStars, passportPlaces, LANDMARKS, landmarkQuestions, lmPlace, PACKS, photoSrc, audioFile, installPack, removePack, drawShape, makeMapModel, EXTRAS, mascot, journeyNodes, nodeStars, childSummary, sale, refreshSale, lockMark, typedMatches, normAnswer, bumpItem, srsWeight, dueCount, deckFor, entTypeOf, buildDailyQuestions, buildQuestionList, divQuestions, distQuestions, countryQuestions, fillChoices, shuffle, GEO, D, profile, t, _lang: () => _lang, go, render, back, newProfile, startSession, answerSession, SETUP, APP, boot, isFav: (type, id) => isFav(profile(), type, id), toggleFav: (type, id) => toggleFav(profile(), type, id), getLevel, getXP, BADGES, checkBadges, licence, licenceLabel, hasScope, deviceId, activateLicence, refreshLicence, clearLicence, LICENCE_SCOPES, APP_LOCKED, isLocked: () => APP_LOCKED, setLocked: (v) => { APP_LOCKED = !!v; } };

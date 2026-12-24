@@ -293,6 +293,17 @@ assert(!GEO.countries.some((c) => c.id.startsWith("x-")), "extras never leak int
 // v2.0: mascot + journey
 for (const m of ["happy", "wow", "sad", "think", "sleepy"]) assert(T.mascot(m, 40).startsWith("<svg") && T.mascot(m, 40).includes('width="40"'), "mascot " + m + " renders svg");
 const jn = T.journeyNodes();
+for (const ageBand of ["5-7","8-10","11-14"]) {
+  const learner = {ageBand,homeDistrict:"sylhet"};
+  for (let chapter=0;chapter<3;chapter++) {
+    const {stops} = T.chapterRoute(learner,{chapter});
+    for(const stop of stops) {
+      const qs = T.missionQuestions(learner,stop);
+      assert(qs.length>=3 && qs.every(q=>q.kind==="map" || (q.choices.length===(ageBand==="5-7"?2:4) && q.choices.some(c=>c.id===q.answerId))), "mission "+stop.id+" "+ageBand);
+      if(stop.id==="dist:sylhet") assert(qs[0].answerId==="sylhet","personalized district");
+    }
+  }
+}
 assert(jn.length === 1 + 8 + 5 + 2 && jn[0].id === "div:" && jn[jn.length - 1].id === "lm:world" && jn.every((n) => n.label && !looksRaw(n.label)), "journey: divisions + 8 district decks + 5 regions + 2 landmark stops, human labels");
 assert(T.nodeStars({}, "div:") === 0 && T.nodeStars({ journey: { "div:": 49 } }, "div:") === 0, "journey: <50% no star");
 assert(T.nodeStars({ journey: { "div:": 50 } }, "div:") === 1 && T.nodeStars({ journey: { "div:": 70 } }, "div:") === 2 && T.nodeStars({ journey: { "div:": 90 } }, "div:") === 3, "journey: 50/70/90 -> 1/2/3 stars");

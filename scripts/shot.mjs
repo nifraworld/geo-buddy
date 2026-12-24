@@ -52,6 +52,7 @@ try {
   if (process.env.SHOT_BN) await evalJs(ws, 'document.querySelector("[data-tb=lang]").click()');
   for (const sc of screens) {
     const [name, sub] = sc.split(":");
+    if (name === "chapter") await evalJs(ws, `import("/src/engine.js").then(({__test:X}) => {X.profile().homeDistrict="sylhet";X.go("journey",{chapter:${Number(sub)||0}})})`);
     if (name === "passport") await evalJs(ws, `import("/src/engine.js").then(({__test:X}) => {
       X.profile().visits = {"d|dhaka":6, "c|050":5,"c|392":4,"c|356":3,"l|paharpur":2,"z|sylhet":1};
       X.go("passport");
