@@ -606,6 +606,33 @@ p.ds{font-size:12px;color:var(--ink-soft);line-height:1.4;}
 .atlas-wide .map-wrap{background:var(--inset)}
 
 
+.pass-link,.passport header{background:linear-gradient(115deg,#0b463b,#186856);box-shadow:inset 0 0 0 4px #124c40,inset 0 0 0 5px #cdab66;color:#fff6d9;border-radius:18px;padding:18px;width:100%;margin:12px 0}
+.pass-link{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font:700 18px var(--display);border:0;cursor:pointer}
+.pass-link b,.passport header small{font-size:14px;color:#ffe196}
+.passport{font:500 16px/1.4 var(--display)}
+.passport header{text-align:center;overflow-wrap:anywhere;padding:24px 12px;background:radial-gradient(circle at 50% 160%,transparent 55%,#ffefbd18 55% 56%,transparent 56%),linear-gradient(115deg,#0b463b,#186856)}
+.passport h1{font-size:32px;color:#fff3ca;margin:4px auto}
+.passport h3{font-size:21px;color:var(--green);margin:18px 0 6px}
+.souvenirs,.stamp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.souvenirs div,.pass-detail,.stamp-grid button{background:var(--paper);border-radius:14px;padding:10px 3px;border:1px solid var(--line);text-align:center;overflow-wrap:anywhere}
+.souvenirs span,.stamp-grid span{display:block;font-size:29px}
+.souvenirs div:not(.earned) span{filter:grayscale(1);opacity:.48}
+.souvenirs .earned{border-color:#d4a241;box-shadow:inset 0 0 0 2px #dfae4744}
+.souvenirs b,.souvenirs small{display:block;font-size:13px}
+.souvenirs small{color:var(--ink-soft);font-size:12px}
+.pass-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+.pass-tabs button,.stamp-grid button{font:700 15px/1.25 var(--display);color:var(--green);cursor:pointer}
+.pass-tabs button{padding:8px 11px;border-radius:22px;background:var(--paper);border:1px solid var(--line);min-height:42px}
+.pass-tabs button[aria-pressed=true]{background:var(--brand);color:white}
+.stamp-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stamp-grid button{border:2px dashed var(--green-3);border-radius:25px;display:grid;justify-items:center;align-content:center;gap:6px;min-height:118px}
+.stamp-grid img{width:48px;height:36px;border-radius:6px}
+.stamp-grid button[aria-pressed=true]{outline:3px solid var(--saffron)}
+.pass-detail{padding:16px;text-align:left;margin-bottom:14px;scroll-margin:80px 0 90px}
+.pass-detail div{display:flex;justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding:8px 0}
+.pass-detail p{color:var(--ink-soft);margin-bottom:10px}
+.pass-detail b{white-space:nowrap;color:var(--green)}
+
 .answer-review{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--paper);padding:14px;border:2px solid var(--brand);border-radius:var(--r);margin:16px 0;color:var(--ink-soft);scroll-margin-bottom:16px}
 .answer-review strong{display:block;font-size:1.25rem;color:var(--ink);overflow-wrap:anywhere}
 .answer-review .btn{min-height:48px;flex:1 0 auto}

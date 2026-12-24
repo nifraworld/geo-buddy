@@ -88,6 +88,17 @@ const flags = new Map(GEO.countries.map(c => [c.id, c.flagCode]));
 for (const q of T.countryQuestions("wc")) {
   assert(q.choices.every(c => c.flag && c.flag === flags.get(c.id)), "flag assets " + q.answerId);
 }
+{
+  const p = {stars:{}, itemStats:{"c|392":{a:4,ok:2}}};
+  assert(T.passportPlaces(p).length === 1, "previous successes count as stamps");
+  const flag = {type:"wf",answerId:"392"}, map = {type:"world-find",map:"world",answerId:"392"};
+  for(let i=0;i<3;i++) T.bumpAndStars(p,flag,true);
+  T.bumpAndStars(p,map,false);
+  const st = p.itemStats["c|392"];
+  assert(st.skills.wf.reps === 3 && st.skills["world-find"].reps === 0, "map miss preserves flag mastery");
+  assert(st.a === 8 && st.ok === 5 && T.passportPlaces(p).length === 1, "totals preserved without duplicate stamps");
+  assert(T.srsWeight(p,map)>T.srsWeight(p,flag) && T.dueCount(p)===1, "separate skill recall");
+}
 // sanity: known counts
 assert(GEO.countries.length === 194, "194 countries");
 assert(GEO.divisions.length === 8, "8 divisions");

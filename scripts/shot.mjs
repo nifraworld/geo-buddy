@@ -52,6 +52,10 @@ try {
   if (process.env.SHOT_BN) await evalJs(ws, 'document.querySelector("[data-tb=lang]").click()');
   for (const sc of screens) {
     const [name, sub] = sc.split(":");
+    if (name === "passport") await evalJs(ws, `import("/src/engine.js").then(({__test:X}) => {
+      X.profile().visits = {"d|dhaka":6, "c|050":5,"c|392":4,"c|356":3,"l|paharpur":2,"z|sylhet":1};
+      X.go("passport");
+    })`);
     if (name === "atlas") {
       await evalJs(ws, `import("/src/engine.js").then(({__test:X}) => X.go("map", ${JSON.stringify({
         rivers:{level:"river"}, ocean:{kind:"world",level:"ocean"}, places:{kind:"world",level:"l"}, dist:{level:"dist"}, world:{kind:"world"}, padma:{level:"river",selected:"river:Padma"}, city:{kind:"world",selected:"c:392"}, quiz:{kind:"world",level:"continent",selected:"continent:Asia",challenge:true}

@@ -138,6 +138,19 @@ if (failed) { document.title = "HARNESS-FAIL"; } else {
     ok(app.classList.contains("atlas-wide"), "large map");
     X.render("parent");
     ok(!app.classList.contains("atlas-wide"), "exit large map");
+    X.go("home");
+    app.querySelector(".pass-link").click();
+    const owner = X.profile();
+    ok(app.querySelector('[data-stamp="c:050"]'), "correct flag earns stamp");
+    ok(app.querySelector('[data-stamp="c:392"]'), "visited country earns stamp");
+    app.querySelector('[data-stamp="c:050"]').click();
+    ok(app.querySelector(".pass-detail") && !app.textContent.includes("qtypes."), "skill breakdown");
+    ok(owner.itemStats["c|050"].skills.wc.reps === 1, "flag skill tracked");
+    X.newProfile("sibling");
+    X.go("passport");
+    ok(!app.querySelector("[data-stamp]"), "passport belongs to one profile");
+    X.D.active = owner.id;
+    X.render("parent");
     // badges & levels
     {
       const p = fresh;

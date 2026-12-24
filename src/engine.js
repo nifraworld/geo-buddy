@@ -584,6 +584,9 @@ const dayNum = () => Math.floor(Date.now() / DAY);
 function bumpItem(p, type, id, correct) {
   const k = itemKey(type, id);
   const s = (p.itemStats[k] = p.itemStats[k] || { a: 0, ok: 0 });
+  updateRecall(s, correct);
+}
+function updateRecall(s, correct) {
   s.a++; if (correct) s.ok++;
   if (s.ef === undefined) { s.reps = 0; s.ivl = 0; s.ef = 2.3; }
   if (correct) {
@@ -599,7 +602,8 @@ function bumpItem(p, type, id, correct) {
 /* how much a question wants to be asked now: due/overdue items first, then
    never-seen ones, then a trickle of everything else; recent misses weigh more */
 function srsWeight(p, q) {
-  const st = p.itemStats[itemKey(entTypeOf(q), q.itemId || q.answerId)];
+  const place = p.itemStats[itemKey(entTypeOf(q), q.itemId || q.answerId)];
+  const st = place?.skills ? place.skills[q.type] : place;
   if (!st) return 3;
   const today = dayNum();
   const overdue = st.due === undefined ? 0 : today - st.due;
@@ -609,7 +613,7 @@ function srsWeight(p, q) {
 }
 function dueCount(p) {
   const today = dayNum();
-  return Object.values(p.itemStats || {}).filter((st) => st.due !== undefined && st.due <= today).length;
+  return Object.values(p.itemStats || {}).filter(st => Object.values(st.skills || {place:st}).some(s => s.due !== undefined && s.due <= today)).length;
 }
 function addStars(p, type, id, correct) {
   const k = itemKey(type, id);
@@ -973,7 +977,7 @@ function render(name, params) {
   if (name === "home" && !profile()) return replace("who");
   if (name === "home" && !bands.includes(profile().ageBand)) return replace("age");
   const sub = {
-    age: screenAge, welcome: screenWelcome, who: screenWho, home: screenHome,
+    passport: screenPassport, age: screenAge, welcome: screenWelcome, who: screenWho, home: screenHome,
     explore: screenExplore, detail: screenDetail, map: screenMap,
     play: screenPlay, session: screenSession, results: screenResults,
     daily: screenDaily, parent: screenParent, pin: screenPin, about: screenAbout,
@@ -985,7 +989,7 @@ function render(name, params) {
   const top = name === "welcome" || name === "pin" ? `<div class="site-tag-float">${siteTag()}</div>` : fillTopbar(name !== "who");
   document.title = name === "map" ? "Map — Geo Buddy" : "Geo Buddy";
   const node = sub(params);
-  const navFor = { home: "home", journey: "journey", learn: "journey", cards: "journey", play: "play", custom: "play", daily: "play", clock: "play", results: "play",
+  const navFor = { passport:"home", home: "home", journey: "journey", learn: "journey", cards: "journey", play: "play", custom: "play", daily: "play", clock: "play", results: "play",
     explore: "explore", detail: "explore", map: "map", parent: "home", about: "home", class: "home" }[name];
   const nav = navFor && profile() ? `<nav class="bnav">${[
     ["home", "🏠", t("navHome")], ["journey", "🗺️", t("navJourney")], ["play", "🎯", t("navPlay")], ["explore", "📚", t("navExplore")], ["map", "🧭", t("navMap")],
@@ -1037,6 +1041,74 @@ function screenWho() {
 MOUNT.who = (p) => {};
 
 /* ---------- home ---------- */
+/* Passport stamps use existing place keys, so earlier correct answers count. */
+const stampTypes = { div:"d", dist:"z", c:"c", l:"l" };
+const stampKey = row => itemKey(stampTypes[row.type], row.id);
+const passportText = (en,bn) => _lang === "bn" ? bn : en;
+function passportPlaces(p) {
+  return atlasRows.filter(row => stampTypes[row.type] && (p.visits?.[stampKey(row)] || p.itemStats?.[stampKey(row)]?.ok));
+}
+function stampTitle() { return passportText("My passport","আমার পাসপোর্ট"); }
+function passportLink(p) {
+  return `<button class="pass-link" data-nav="passport"><span>▣　${stampTitle()}</span><b>${passportPlaces(p).length} ${passportText("stamps","স্ট্যাম্প")}　→</b></button>`;
+}
+function screenPassport(params = {}) {
+  const p = profile(), tr = passportText;
+  const places = passportPlaces(p).reverse().sort((a,b) => (p.visits?.[stampKey(b)] || 0) - (p.visits?.[stampKey(a)] || 0));
+  const counts = type => places.filter(row => row.type === type).length;
+  const gold = row => Object.values(p.itemStats?.[stampKey(row)]?.skills || {}).some(st => st.reps >= 3);
+  const gifts = [
+    ["⛵", tr("River boat","নৌকা"),"div",1], ["🐅",tr("Bengal tiger","বাংলার বাঘ"),"dist",3],
+    ["🧭",tr("Compass","কম্পাস"),"c",5], ["📷",tr("Camera","ক্যামেরা"),"l",2]
+  ];
+  const labels = { all:tr("All","সব"), div:t("levelDivisions"), dist:t("levelDistricts"), c:tr("Countries","দেশ"), l:tr("Landmarks","দর্শনীয় স্থান") };
+  const tab = params.tab || "all";
+  const visible = places.filter(row => tab === "all" || row.type === tab);
+  const title = document.createElement("span");
+  title.textContent = p.name;
+  const selected = visible.find(row => row.key === params.key);
+  function skills(row) {
+    const stats = p.itemStats?.[stampKey(row)]?.skills || {};
+    const types = { div:["bd-find","bd-hq","bd-fact","bd-type"],dist:["d-find","d-div","div-d"],
+      c:["wf","wc","wh","hc","world-find","wt","wr"], l:["lm-name","lm-find",row.scope === "bd" ? "lm-div" : "lm-c"] };
+    return `<article class="pass-detail"><h2>${atlasTitle(row)}</h2>
+      <p>${tr("Three correct in a row earns a gold seal for that skill.","একই দক্ষতায় টানা তিনটি সঠিক উত্তরে সোনালি সিল পাবে।")}</p>
+      ${[...new Set([...types[row.type], ...Object.keys(stats)])].map(ty => {
+        const st = stats[ty];
+        return `<div><span>${t("qtypes."+ty)}</span><b>${!st ? tr("New","নতুন") : st.reps >= 3 ? tr("★ Mastered","★ আয়ত্তে") : st.reps + " / 3"}</b></div>`;
+      }).join("")}
+      <button class="btn btn-primary" data-revisit>${t("navExplore")} →</button></article>`;
+  }
+  return html(`<section class="passport">
+    <header><small>GEO BUDDY　✦　${title.innerHTML}</small><h1>${stampTitle()}</h1>
+    <p>${places.length} ${tr("stamps","স্ট্যাম্প")}　·　${places.filter(gold).length} ${tr("places with gold","স্থানে সোনালি সিল")}</p></header>
+    <h3>${tr("Souvenirs","স্মারক")}</h3>
+    <div class="souvenirs">${gifts.map(([icon,name,type,n]) => {
+      const count = counts(type);
+      return `<div class="${count >= n ? "earned" : ""}"><span>${icon}</span><b>${name}</b><small>${labels[type]}<br>${count >= n ? tr("✓ Collected","✓ পেয়েছ") : count+" / "+n}</small></div>`;
+    }).join("")}</div>
+    <h3>${tr("Travel stamps","ভ্রমণের স্ট্যাম্প")}</h3>
+    <p>${tr("Open a place or answer correctly to collect a stamp. Tap a stamp to see your skills.","স্থান খুলে দেখো বা সঠিক উত্তর দিয়ে স্ট্যাম্প নাও। দক্ষতা দেখতে স্ট্যাম্পে চাপ দাও।")}</p>
+    <div class="pass-tabs">${Object.entries(labels).map(([type,label]) => `<button data-filter="${type}" aria-pressed="${tab===type}">${label} ${type==="all"?places.length:counts(type)}</button>`).join("")}</div>
+    ${selected ? skills(selected) : ""}
+    <div class="stamp-grid">${visible.map(row => `<button data-stamp="${row.key}" aria-pressed="${row === selected}">
+      <small>${gold(row) ? "★ " : ""}${labels[row.type]}</small>
+      ${row.type === "c" ? `<img alt="" loading="lazy" src="${flagUrl(row.item.flagCode)}">` : `<span>${row.type==="l" ? "🏛️" : row.type==="dist" ? "📍" : "🗺️"}</span>`}
+      <b>${atlasTitle(row)}</b></button>`).join("")}</div>
+    ${visible.length ? "" : `<button class="btn btn-primary" data-nav="explore">${t("navExplore")} →</button>`}
+  </section>`);
+}
+MOUNT.passport = (params = {}) => {
+  APP.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => replace("passport", {tab:b.dataset.filter}));
+  APP.querySelectorAll("[data-stamp]").forEach(b => b.onclick = () => replace("passport", {tab:params.tab,key:b.dataset.stamp === params.key ? null : b.dataset.stamp}));
+  const visit = APP.querySelector("[data-revisit]");
+  if (visit) {
+    const row = atlasByKey.get(params.key);
+    visit.onclick = () => go("detail", {kind:atlasKind(row),id:row.id});
+    APP.querySelector(".pass-detail").scrollIntoView({block:"nearest"});
+  }
+};
+
 function screenHome(params = {}) {
   const p = profile();
   const bn = _lang === "bn";
@@ -1078,6 +1150,7 @@ function screenHome(params = {}) {
     </div>
     ${!older ? stats : ""}
     ${due ? `<button class="trip-link" data-nav="learn">${tvar("dueToday", { n: due })} →</button>` : ""}
+    ${passportLink(p)}
     ${badge ? `<div class="trip-badge">${badge.b.icon} ${bn ? badge.b.descBn : badge.b.descEn} · ${badge.cur}/${badge.tot}</div>` : ""}
     <footer><button data-nav="parent">${t("parentZone")} →</button><small>Geo Buddy · v${GEO.version}</small></footer>
   </section>`);
@@ -1451,6 +1524,9 @@ MOUNT.detail = (params) => {
   const favT = params.kind === "div" ? "d" : params.kind === "z" ? "z" : params.kind === "l" ? "l" : "c";
   const mapped = atlasByKey.get((params.kind === "z" ? "dist" : params.kind) + ":" + params.id);
   if (mapped) {
+    p.visits ??= {};
+    const key = stampKey(mapped);
+    if (!p.visits[key]) { p.visits[key] = Date.now(); save(); }
     const locate = document.createElement("button");
     locate.className = "atlas-locate";
     locate.textContent = _lang === "bn" ? "◎ মানচিত্রে দেখো" : "◎ Show on map";
@@ -2276,6 +2352,13 @@ function bumpAndStars(p, q, ok) {
   const ansId = q.itemId || q.answerId;
   const entType = entTypeOf(q);
   bumpItem(p, entType, ansId, ok);
+  const key = itemKey(entType, ansId);
+  const skills = p.itemStats[key].skills ??= {};
+  updateRecall(skills[q.type] ??= {a:0,ok:0}, ok);
+  if (ok) {
+    p.visits ??= {};
+    p.visits[key] ??= Date.now();
+  }
   addStars(p, entType, ansId, ok);
 }
 function applyFeedback(q, ok, pick, spot) {
@@ -2467,6 +2550,7 @@ function screenResults(params) {
       </div>
       ${r.daily ? `<div class="streak-pill">🔥 ${p.daily.streak} ${t("streakFlame")}</div>` : ""}
       ${r.tripMessage ? `<p class="trip-message">${r.tripMessage}</p>` : ""}
+      ${passportLink(p)}
       ${rightHTML}
       ${wrongHTML}
       <div class="btn-row" style="margin-top:16px">
@@ -3668,4 +3752,4 @@ function boot() {
 boot();
 
 // exported only for the build smoke test (scripts/smoke.mjs); harmless in the browser
-export const __test = { LANDMARKS, landmarkQuestions, lmPlace, PACKS, photoSrc, audioFile, installPack, removePack, drawShape, makeMapModel, EXTRAS, mascot, journeyNodes, nodeStars, childSummary, sale, refreshSale, lockMark, typedMatches, normAnswer, bumpItem, srsWeight, dueCount, deckFor, entTypeOf, buildDailyQuestions, buildQuestionList, divQuestions, distQuestions, countryQuestions, fillChoices, shuffle, GEO, D, profile, t, _lang: () => _lang, go, render, back, newProfile, startSession, answerSession, SETUP, APP, boot, isFav: (type, id) => isFav(profile(), type, id), toggleFav: (type, id) => toggleFav(profile(), type, id), getLevel, getXP, BADGES, checkBadges, licence, licenceLabel, hasScope, deviceId, activateLicence, refreshLicence, clearLicence, LICENCE_SCOPES, APP_LOCKED, isLocked: () => APP_LOCKED, setLocked: (v) => { APP_LOCKED = !!v; } };
+export const __test = { bumpAndStars, passportPlaces, LANDMARKS, landmarkQuestions, lmPlace, PACKS, photoSrc, audioFile, installPack, removePack, drawShape, makeMapModel, EXTRAS, mascot, journeyNodes, nodeStars, childSummary, sale, refreshSale, lockMark, typedMatches, normAnswer, bumpItem, srsWeight, dueCount, deckFor, entTypeOf, buildDailyQuestions, buildQuestionList, divQuestions, distQuestions, countryQuestions, fillChoices, shuffle, GEO, D, profile, t, _lang: () => _lang, go, render, back, newProfile, startSession, answerSession, SETUP, APP, boot, isFav: (type, id) => isFav(profile(), type, id), toggleFav: (type, id) => toggleFav(profile(), type, id), getLevel, getXP, BADGES, checkBadges, licence, licenceLabel, hasScope, deviceId, activateLicence, refreshLicence, clearLicence, LICENCE_SCOPES, APP_LOCKED, isLocked: () => APP_LOCKED, setLocked: (v) => { APP_LOCKED = !!v; } };
